@@ -75,18 +75,33 @@ class BMSSessionManager:
             except Exception:
                 pass
 
+            browser_args = [
+                "--disable-blink-features=AutomationControlled",
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu",
+                "--disable-extensions",
+                "--disable-background-networking",
+                "--disable-default-apps",
+                "--disable-sync",
+                "--no-first-run",
+                "--mute-audio",
+            ]
+            if settings.HEADLESS:
+                browser_args.extend([
+                    "--renderer-process-limit=1",
+                    "--js-flags=--max-old-space-size=256",
+                ])
+            else:
+                browser_args.append("--remote-debugging-port=9222")
+
             launch_kwargs = {
                 "user_data_dir": str(USER_DATA_DIR),
                 "headless": settings.HEADLESS,
                 "viewport": {"width": 1280, "height": 800},
                 "locale": "en-IN",
                 "timezone_id": "Asia/Kolkata",
-                "args": [
-                    "--disable-blink-features=AutomationControlled",
-                    "--remote-debugging-port=9222",
-                    "--no-sandbox",
-                    "--disable-dev-shm-usage"
-                ]
+                "args": browser_args,
             }
 
             # Use installed Google Chrome if available for native TLS fingerprinting
@@ -155,6 +170,11 @@ class BMSSessionManager:
                 try:
                     context = await self._ensure_context()
                     page = await context.new_page()
+                    if settings.HEADLESS:
+                        await page.route(
+                            "**/*",
+                            lambda route: route.abort() if route.request.resource_type in ("media", "font") else route.continue_()
+                        )
                     logger.info(f"[Live Browser Navigation] Loading {url}...")
                     await page.goto(url, wait_until="domcontentloaded", timeout=20000)
                     if wait_ms > 0:
