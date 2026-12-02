@@ -873,20 +873,21 @@ class BMSClient:
 
         region_code = await self.get_region_code(city_slug)
         total_items = len(grouped["now_showing_at_theatre"]) + len(grouped["upcoming_in_city"])
-        if total_items == 0:
+        if len(grouped["now_showing_at_theatre"]) == 0:
             cached_tm = load_cached_bucket("theatre_movies", cache_key)
             if cached_tm and isinstance(cached_tm.get("data"), dict):
                 cached_grouped = cached_tm["data"]
-                meta = {
-                    "source": "synced_cache",
-                    "fetched_at": cached_tm.get("updated_at") or datetime.now(timezone.utc).isoformat(),
-                    "city": city_slug,
-                    "region_code": region_code,
-                    "theatre_id": theatre_id_clean,
-                    "request_url": cinema_url,
-                }
-                self._cache_theatre_movies[cache_key] = (now, cached_grouped, meta)
-                return {"data": cached_grouped, "metadata": meta}
+                if cached_grouped.get("now_showing_at_theatre") or total_items == 0:
+                    meta = {
+                        "source": "synced_cache",
+                        "fetched_at": cached_tm.get("updated_at") or datetime.now(timezone.utc).isoformat(),
+                        "city": city_slug,
+                        "region_code": region_code,
+                        "theatre_id": theatre_id_clean,
+                        "request_url": cinema_url,
+                    }
+                    self._cache_theatre_movies[cache_key] = (now, cached_grouped, meta)
+                    return {"data": cached_grouped, "metadata": meta}
 
         meta = {
             "source": "bookmyshow_live",
@@ -897,8 +898,9 @@ class BMSClient:
             "request_url": cinema_url
         }
         self._cache_theatre_movies[cache_key] = (now, grouped, meta)
-        if total_items > 0:
-            save_cached_bucket("theatre_movies", cache_key, grouped)
+        if len(grouped["now_showing_at_theatre"]) > 0 or total_items > 0:
+            if len(grouped["now_showing_at_theatre"]) > 0 or not load_cached_bucket("theatre_movies", cache_key):
+                save_cached_bucket("theatre_movies", cache_key, grouped)
             self._record_success()
         self._record_debug("theatre_movies", cinema_url, 200, 0, total_items, city_slug, region_code, False, False)
         return {"data": grouped, "metadata": meta}
