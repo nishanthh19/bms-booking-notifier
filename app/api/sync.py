@@ -1,6 +1,9 @@
+import asyncio
 import base64
 import json
 import logging
+import os
+import sys
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 import httpx
@@ -8,11 +11,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.auth import require_auth
+from app.bms.catalog_cache import load_catalog_cache, merge_catalog_cache, save_catalog_cache
 from app.config import settings
 from app.db import SessionLocal, get_db
 from app.models import EventLog, Notification, SystemSetting, utc_now
 
 logger = logging.getLogger("bms_sync")
+_sync_lock = asyncio.Lock()
 
 router = APIRouter(prefix="/api/sync", tags=["sync"], dependencies=[Depends(require_auth)])
 
@@ -97,9 +102,11 @@ def serialize_notification(n: Notification) -> Dict[str, Any]:
 def export_sync_payload(db: Session) -> Dict[str, Any]:
     notifs = db.query(Notification).all()
     tombstones = get_tombstones(db)
+    catalog_cache = load_catalog_cache(db)
     return {
         "notifications": [serialize_notification(n) for n in notifs],
         "deleted_ids": tombstones,
+        "catalog_cache": catalog_cache,
     }
 
 
@@ -198,12 +205,21 @@ def merge_sync_payload(db: Session, payload: Dict[str, Any]) -> Dict[str, int]:
 
     db.commit()
     save_tombstones(db, tombstones)
+
+    incoming_catalog = payload.get("catalog_cache")
+    if isinstance(incoming_catalog, dict) and incoming_catalog:
+        local_catalog = load_catalog_cache(db)
+        merged_catalog, cat_changed = merge_catalog_cache(local_catalog, incoming_catalog)
+        if cat_changed:
+            save_catalog_cache(merged_catalog, db)
+
     return {"inserted": inserted, "updated": updated, "deleted": deleted}
 
 
 class SyncMergeRequest(BaseModel):
     notifications: List[Dict[str, Any]] = []
     deleted_ids: Dict[str, str] = {}
+    catalog_cache: Dict[str, Any] = {}
 
 
 class SyncNowRequest(BaseModel):
@@ -236,29 +252,40 @@ async def sync_with_remote(remote_url: Optional[str] = None) -> Dict[str, Any]:
         "Content-Type": "application/json",
     }
 
-    db = SessionLocal()
-    try:
-        local_payload = export_sync_payload(db)
-    finally:
-        db.close()
+    async with _sync_lock:
+        db = SessionLocal()
+        try:
+            local_payload = export_sync_payload(db)
+        finally:
+            db.close()
 
-    async with httpx.AsyncClient(timeout=20.0) as client:
-        resp = await client.post(f"{target}/api/sync/merge", headers=headers, json=local_payload)
-        resp.raise_for_status()
-        data = resp.json()
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(f"{target}/api/sync/merge", headers=headers, json=local_payload)
+            resp.raise_for_status()
+            data = resp.json()
 
-    remote_state = data.get("state") or {}
-    db2 = SessionLocal()
-    try:
-        local_stats = merge_sync_payload(db2, remote_state)
-    finally:
-        db2.close()
+        remote_state = data.get("state") or {}
+        db2 = SessionLocal()
+        try:
+            local_stats = merge_sync_payload(db2, remote_state)
+        finally:
+            db2.close()
 
     return {
         "remote_url": target,
         "remote_stats": data.get("stats", {}),
         "local_stats": local_stats,
     }
+
+
+async def trigger_background_sync_safe():
+    """Best-effort async sync hook after mutations or polls when SYNC_REMOTE_URL is set."""
+    if not settings.SYNC_REMOTE_URL or "pytest" in sys.modules or os.environ.get("TESTING") == "1":
+        return
+    try:
+        await sync_with_remote()
+    except Exception as e:
+        logger.debug(f"Background sync skipped/failed: {e}")
 
 
 @router.post("/now")

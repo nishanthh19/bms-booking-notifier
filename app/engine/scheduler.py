@@ -66,7 +66,7 @@ class NotificationScheduler:
                 await self._process_cycle()
                 if settings.SYNC_REMOTE_URL:
                     now_ts = asyncio.get_event_loop().time()
-                    if (now_ts - self._last_remote_sync) >= 30.0:
+                    if (now_ts - self._last_remote_sync) >= 15.0:
                         self._last_remote_sync = now_ts
                         from app.api.sync import sync_with_remote
                         try:
@@ -272,6 +272,10 @@ class NotificationScheduler:
             except Exception:
                 pass
             db.close()
+
+        if settings.SYNC_REMOTE_URL:
+            from app.api.sync import trigger_background_sync_safe
+            asyncio.create_task(trigger_background_sync_safe())
 
     async def poll_notification_now(self, notif_id: str) -> Optional[Notification]:
         """Triggers an immediate poll for a specific active notification."""

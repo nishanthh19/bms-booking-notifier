@@ -99,6 +99,10 @@ function updateDropdownMeta(metaId, metadata, countText) {
     el.innerHTML = `<span style="color:#e11d48">Mock (${countText || ""})</span>`;
     const mb = document.getElementById("mock-banner");
     if (mb) mb.style.display = "flex";
+  } else if (metadata.source === "synced_cache") {
+    el.innerHTML = `<span title="Synced from local BMS Radar (${escapeHtml(metadata.upstream_warning || "cloud cache")})">Synced Cache (${escapeHtml(countText || "")})${timeStr ? " • " + timeStr : ""}</span>`;
+  } else if (metadata.source === "cached_fallback") {
+    el.innerHTML = `<span title="Built-in BookMyShow city directory (${escapeHtml(metadata.upstream_warning || "fallback")})">Cities List (${escapeHtml(countText || "")})</span>`;
   } else {
     el.innerHTML = `<span title="Live from BookMyShow (${escapeHtml(metadata.request_url || "")})">Live BMS (${escapeHtml(countText || "")})${timeStr ? " • " + timeStr : ""}</span>`;
   }
@@ -1603,7 +1607,8 @@ async function syncWithPeer() {
   const syncInput = document.getElementById("sync-remote-url-input");
   const remoteUrl = ((syncInput ? syncInput.value : "") || getDefaultSyncRemoteUrl()).trim();
   if (!remoteUrl) {
-    showToast("Set your Online/Peer Sync URL in Settings first", "error");
+    await loadNotifications();
+    showToast("Refreshed cloud database. Run your local BMS Radar app on PC to sync live BookMyShow catalog & local checks automatically.", "info");
     return;
   }
   localStorage.setItem("bms_sync_remote_url", remoteUrl);

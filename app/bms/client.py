@@ -10,6 +10,11 @@ from zoneinfo import ZoneInfo
 import httpx
 from app.config import settings
 from app.bms.session import session_manager
+from app.bms.catalog_cache import (
+    DEFAULT_FALLBACK_CITIES,
+    load_cached_bucket,
+    save_cached_bucket,
+)
 from app.bms.parsers import (
     parse_regions_response,
     parse_movies_response,
@@ -181,36 +186,74 @@ class BMSClient:
             logger.warning(f"HTTP GET error for {url}: {e}")
 
         # Fallback to browser evaluate if blocked
+        last_err: Optional[str] = None
         if not raw_data:
             try:
                 js_fetch = """async () => {
                     const r = await fetch('https://in.bookmyshow.com/api/explore/v1/discover/regions');
-                    return await r.json();
+                    const txt = await r.text();
+                    try {
+                        return { ok: r.ok, status: r.status, data: JSON.parse(txt) };
+                    } catch (err) {
+                        return { ok: false, status: r.status, non_json: true };
+                    }
                 }"""
-                raw_data = await session_manager.evaluate_in_page("https://in.bookmyshow.com", js_fetch)
-                status = 200
+                eval_res = await session_manager.evaluate_in_page("https://in.bookmyshow.com", js_fetch)
+                if isinstance(eval_res, dict) and eval_res.get("ok") and eval_res.get("data"):
+                    raw_data = eval_res["data"]
+                    status = eval_res.get("status", 200)
+                elif isinstance(eval_res, dict) and eval_res.get("data") is None:
+                    last_err = f"BookMyShow blocked access (HTTP {eval_res.get('status', status)})"
+                else:
+                    raw_data = eval_res
+                    status = 200
             except Exception as e:
-                logger.error(f"Failed to fetch live regions: {e}")
-                raise RuntimeError(f"Could not load cities from BookMyShow: {e}")
+                last_err = str(e)
+                logger.warning(f"Failed to fetch live regions ({last_err}); using cached/fallback Indian cities.")
 
-        cities = parse_regions_response(raw_data)
-        if not cities:
-            raise RuntimeError("Could not load cities from BookMyShow: Empty response received.")
+        cities = parse_regions_response(raw_data) if raw_data else []
+        if cities:
+            for c in cities:
+                self._region_codes[c["slug"]] = c["code"]
+                self._region_codes[c["name"].lower()] = c["code"]
 
-        for c in cities:
+            meta = {
+                "source": "bookmyshow_live",
+                "fetched_at": datetime.now(timezone.utc).isoformat(),
+                "city": "all",
+                "request_url": url
+            }
+            self._cache_cities = (now, cities, meta)
+            save_cached_bucket("cities", None, cities)
+            self._record_success()
+            self._record_debug("cities", url, status, len(str(raw_data)), len(cities), "all", "all", False, False)
+            return {"data": cities, "metadata": meta}
+
+        # Fallback to DB-cached (synced) cities or built-in Indian cities list so UI stays operational
+        cached_entry = load_cached_bucket("cities")
+        if cached_entry and isinstance(cached_entry.get("data"), list):
+            fallback_cities = cached_entry["data"]
+            fallback_source = "synced_cache"
+            fetched_at = cached_entry.get("updated_at") or datetime.now(timezone.utc).isoformat()
+        else:
+            fallback_cities = list(DEFAULT_FALLBACK_CITIES)
+            fallback_source = "cached_fallback"
+            fetched_at = datetime.now(timezone.utc).isoformat()
+
+        for c in fallback_cities:
             self._region_codes[c["slug"]] = c["code"]
             self._region_codes[c["name"].lower()] = c["code"]
 
         meta = {
-            "source": "bookmyshow_live",
-            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "source": fallback_source,
+            "fetched_at": fetched_at,
             "city": "all",
-            "request_url": url
+            "request_url": url,
+            "upstream_warning": last_err or f"HTTP {status or 403}",
         }
-        self._cache_cities = (now, cities, meta)
-        self._record_success()
-        self._record_debug("cities", url, status, len(str(raw_data)), len(cities), "all", "all", False, False)
-        return {"data": cities, "metadata": meta}
+        self._cache_cities = (now, fallback_cities, meta)
+        self._record_debug("cities", url, status or 403, 0, len(fallback_cities), "all", "all", True, False)
+        return {"data": fallback_cities, "metadata": meta}
 
     # 2. Live Movies for City
     async def get_movies(self, city: str, force_refresh: bool = False) -> Dict[str, Any]:
@@ -316,11 +359,13 @@ class BMSClient:
             return results;
         }"""
 
+        live_err: Optional[str] = None
+        movies_list = []
         try:
             movies_list = await session_manager.evaluate_in_page(explore_url, js_extract, wait_ms=2500)
         except Exception as e:
-            await self._record_failure(str(e))
-            raise RuntimeError(f"Could not load movies from BookMyShow for {city_slug}: {e}")
+            live_err = str(e)
+            await self._record_failure(live_err)
 
         # Validate: Drop items missing real BMS ID or name
         validated_movies = []
@@ -330,10 +375,26 @@ class BMSClient:
             else:
                 logger.warning(f"Dropping invalid movie missing ID or Name: {m}")
 
+        region_code = await self.get_region_code(city_slug)
         if not validated_movies:
+            cached_entry = load_cached_bucket("movies", city_slug)
+            if cached_entry and isinstance(cached_entry.get("data"), list):
+                cached_movies = cached_entry["data"]
+                meta = {
+                    "source": "synced_cache",
+                    "fetched_at": cached_entry.get("updated_at") or datetime.now(timezone.utc).isoformat(),
+                    "city": city_slug,
+                    "region_code": region_code,
+                    "request_url": explore_url,
+                    "upstream_warning": live_err or "BookMyShow returned empty response",
+                }
+                self._cache_movies[city_slug] = (now, cached_movies, meta)
+                self._record_debug("movies", explore_url, 200, 0, len(cached_movies), city_slug, region_code, True, False)
+                return {"data": cached_movies, "metadata": meta}
+            if live_err:
+                raise RuntimeError(f"Could not load movies from BookMyShow for {city_slug}: {live_err}")
             raise RuntimeError(f"Could not load movies from BookMyShow: No valid movies found for {city_slug}.")
 
-        region_code = await self.get_region_code(city_slug)
         meta = {
             "source": "bookmyshow_live",
             "fetched_at": datetime.now(timezone.utc).isoformat(),
@@ -342,6 +403,7 @@ class BMSClient:
             "request_url": explore_url
         }
         self._cache_movies[city_slug] = (now, validated_movies, meta)
+        save_cached_bucket("movies", city_slug, validated_movies)
         self._record_success()
         self._record_debug("movies", explore_url, 200, 0, len(validated_movies), city_slug, region_code, False, False)
         return {"data": validated_movies, "metadata": meta}
@@ -402,64 +464,91 @@ class BMSClient:
 
         venues_result = None
         theatres = []
+        live_err: Optional[str] = None
         try:
             logger.info(f"Fetching live BookMyShow cinemas directory from {cinemas_dir_url}...")
             venues_result = await session_manager.evaluate_in_page(cinemas_dir_url, js_dir_venues, wait_ms=2500)
             raw_venues = venues_result.get("venues", []) if isinstance(venues_result, dict) else []
             theatres = parse_theatres_response(raw_venues, city=city_slug)
         except Exception as e:
-            logger.warning(f"Direct cinemas directory fetch failed for {city_slug}: {e}")
+            live_err = str(e)
+            logger.warning(f"Direct cinemas directory fetch failed for {city_slug}: {live_err}")
 
         # Step B: Fallback to extracting venues from active movie showtimes page
         if not theatres:
-            movies_res = await self.get_movies(city_slug)
-            now_movies = [m for m in movies_res["data"] if m["status"] == "now_showing"]
-            if not now_movies:
-                raise RuntimeError(f"Could not load theatres from BookMyShow: No active movies found in {city_slug} to extract venues.")
+            try:
+                movies_res = await self.get_movies(city_slug)
+                now_movies = [m for m in movies_res["data"] if m["status"] == "now_showing"]
+            except Exception as e:
+                now_movies = []
+                if not live_err:
+                    live_err = str(e)
 
-            js_extract_venues = """async () => {
-                const btn = Array.from(document.querySelectorAll('a, button')).find(b => (b.innerText||'').toLowerCase().includes('book tickets'));
-                if (btn) {
-                    btn.click();
-                    await new Promise(r => setTimeout(r, 3500));
-                }
-                const links = Array.from(document.querySelectorAll('a[href*="/cinemas/"]'));
-                const results = [];
-                const seen = new Set();
-                for (const a of links) {
-                    if (a.closest('header')) continue;
-                    const href = a.href;
-                    const match = href.match(/\\/cinemas\\/[^\\/]+\\/([^\\/]+)\\/([A-Z0-9]+)/i);
-                    const name = (a.innerText || '').split('\\n')[0].trim();
-                    if (match && name) {
-                        const id = match[2].toUpperCase().trim();
-                        if (!seen.has(id)) {
-                            seen.add(id);
-                            results.push({ id: id, name: name, href: href });
+            if now_movies:
+                js_extract_venues = """async () => {
+                    const btn = Array.from(document.querySelectorAll('a, button')).find(b => (b.innerText||'').toLowerCase().includes('book tickets'));
+                    if (btn) {
+                        btn.click();
+                        await new Promise(r => setTimeout(r, 3500));
+                    }
+                    const links = Array.from(document.querySelectorAll('a[href*="/cinemas/"]'));
+                    const results = [];
+                    const seen = new Set();
+                    for (const a of links) {
+                        if (a.closest('header')) continue;
+                        const href = a.href;
+                        const match = href.match(/\\/cinemas\\/[^\\/]+\\/([^\\/]+)\\/([A-Z0-9]+)/i);
+                        const name = (a.innerText || '').split('\\n')[0].trim();
+                        if (match && name) {
+                            const id = match[2].toUpperCase().trim();
+                            if (!seen.has(id)) {
+                                seen.add(id);
+                                results.push({ id: id, name: name, href: href });
+                            }
                         }
                     }
-                }
-                return { url: window.location.href, venues: results };
-            }"""
+                    return { url: window.location.href, venues: results };
+                }"""
 
-            for cand in now_movies[:2]:
-                movie_url = cand["url"]
-                logger.info(f"Fallback: Navigating to {movie_url} to resolve BookMyShow cinemas for {city_slug}...")
-                try:
-                    venues_result = await session_manager.evaluate_in_page(movie_url, js_extract_venues, wait_ms=2500)
-                    raw_venues = venues_result.get("venues", []) if isinstance(venues_result, dict) else []
-                    theatres = parse_theatres_response(raw_venues, city=city_slug)
-                    if theatres:
-                        break
-                except Exception as e:
-                    logger.warning(f"Fallback venue extraction failed for {movie_url}: {e}")
-
-        # STRICT: Validate and NEVER return or cache empty result
-        if not theatres or len(theatres) == 0:
-            await self._record_failure(f"No authentic venues detected for {city_slug}")
-            raise RuntimeError(f"Could not load theatres from BookMyShow: No authentic venues detected for {city_slug}.")
+                for cand in now_movies[:2]:
+                    movie_url = cand.get("url")
+                    if not movie_url:
+                        continue
+                    logger.info(f"Fallback: Navigating to {movie_url} to resolve BookMyShow cinemas for {city_slug}...")
+                    try:
+                        venues_result = await session_manager.evaluate_in_page(movie_url, js_extract_venues, wait_ms=2500)
+                        raw_venues = venues_result.get("venues", []) if isinstance(venues_result, dict) else []
+                        theatres = parse_theatres_response(raw_venues, city=city_slug)
+                        if theatres:
+                            break
+                    except Exception as e:
+                        logger.warning(f"Fallback venue extraction failed for {movie_url}: {e}")
 
         region_code = await self.get_region_code(city_slug)
+
+        # Fallback to synced catalog cache from local PC if BookMyShow blocked cloud IP
+        if not theatres:
+            cached_entry = load_cached_bucket("theatres", city_slug)
+            if cached_entry and isinstance(cached_entry.get("data"), list):
+                cached_theatres = cached_entry["data"]
+                meta = {
+                    "source": "synced_cache",
+                    "fetched_at": cached_entry.get("updated_at") or datetime.now(timezone.utc).isoformat(),
+                    "city": city_slug,
+                    "region_code": region_code,
+                    "request_url": cinemas_dir_url,
+                    "upstream_warning": live_err or "Cloud IP blocked by BookMyShow",
+                }
+                self._cache_theatres[city_slug] = (now, cached_theatres, meta)
+                self._record_debug("theatres", cinemas_dir_url, 200, 0, len(cached_theatres), city_slug, region_code, True, False)
+                return {"data": cached_theatres, "metadata": meta}
+
+            await self._record_failure(live_err or f"No authentic venues detected for {city_slug}")
+            raise RuntimeError(
+                f"Could not load theatres from BookMyShow for {city_slug}. "
+                f"({live_err or 'No venues returned — keep local BMS Radar running once to sync live theatres here'})"
+            )
+
         resolved_url = (venues_result or {}).get("url", cinemas_dir_url)
         meta = {
             "source": "bookmyshow_live",
@@ -469,6 +558,7 @@ class BMSClient:
             "request_url": resolved_url
         }
         self._cache_theatres[city_slug] = (now, theatres, meta)
+        save_cached_bucket("theatres", city_slug, theatres)
         self._record_success()
         self._record_debug("theatres", resolved_url, 200, 0, len(theatres), city_slug, region_code, False, False)
         return {"data": theatres, "metadata": meta}
@@ -782,6 +872,22 @@ class BMSClient:
         }
 
         region_code = await self.get_region_code(city_slug)
+        total_items = len(grouped["now_showing_at_theatre"]) + len(grouped["upcoming_in_city"])
+        if total_items == 0:
+            cached_tm = load_cached_bucket("theatre_movies", cache_key)
+            if cached_tm and isinstance(cached_tm.get("data"), dict):
+                cached_grouped = cached_tm["data"]
+                meta = {
+                    "source": "synced_cache",
+                    "fetched_at": cached_tm.get("updated_at") or datetime.now(timezone.utc).isoformat(),
+                    "city": city_slug,
+                    "region_code": region_code,
+                    "theatre_id": theatre_id_clean,
+                    "request_url": cinema_url,
+                }
+                self._cache_theatre_movies[cache_key] = (now, cached_grouped, meta)
+                return {"data": cached_grouped, "metadata": meta}
+
         meta = {
             "source": "bookmyshow_live",
             "fetched_at": datetime.now(timezone.utc).isoformat(),
@@ -791,8 +897,10 @@ class BMSClient:
             "request_url": cinema_url
         }
         self._cache_theatre_movies[cache_key] = (now, grouped, meta)
-        self._record_success()
-        self._record_debug("theatre_movies", cinema_url, 200, 0, len(grouped["now_showing_at_theatre"]) + len(grouped["upcoming_in_city"]), city_slug, region_code, False, False)
+        if total_items > 0:
+            save_cached_bucket("theatre_movies", cache_key, grouped)
+            self._record_success()
+        self._record_debug("theatre_movies", cinema_url, 200, 0, total_items, city_slug, region_code, False, False)
         return {"data": grouped, "metadata": meta}
 
     # 4b. Fetch Movie Detail Page Metadata (languages, formats, release date, poster)
@@ -1156,6 +1264,7 @@ class BMSClient:
         region_code = await self.get_region_code(city_slug)
 
         # 1. If theatre_id is provided, query cinema buytickets page directly (comprehensive & exact)
+        cinema_error: Optional[str] = None
         if theatre_id:
             try:
                 cinema_url = f"https://in.bookmyshow.com/cinemas/{city_slug}/slug/buytickets/{theatre_id.upper()}/{date_yyyymmdd}"
@@ -1311,9 +1420,11 @@ class BMSClient:
                         ]
                     }
             except Exception as e:
-                logger.warning(f"Cinema buytickets extraction failed for {theatre_id}: {e}")
+                cinema_error = str(e)
+                logger.warning(f"Cinema buytickets extraction failed for {theatre_id}: {cinema_error}")
 
         # 2. Check movie buytickets page (shows across all theatres in city)
+        movie_error: Optional[str] = None
         try:
             movie_url = f"https://in.bookmyshow.com/movies/{city_slug}/slug/buytickets/{movie_id}/{date_yyyymmdd}"
             js_movie = """() => {
@@ -1422,7 +1533,11 @@ class BMSClient:
                         "theatres": theatres_list
                     }
         except Exception as e:
-            logger.warning(f"Movie buytickets extraction failed for {movie_id}: {e}")
+            movie_error = str(e)
+            logger.warning(f"Movie buytickets extraction failed for {movie_id}: {movie_error}")
+
+        if (theatre_id and cinema_error and movie_error) or (not theatre_id and movie_error):
+            raise RuntimeError(cinema_error or movie_error)
 
         return {"booking_open": False, "theatres": []}
 

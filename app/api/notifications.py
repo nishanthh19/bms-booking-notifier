@@ -1,5 +1,5 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models import Notification, EventLog, utc_now
@@ -10,7 +10,7 @@ from app.schemas import (
     EventLogResponse
 )
 from app.auth import require_auth
-from app.api.sync import record_tombstone
+from app.api.sync import record_tombstone, trigger_background_sync_safe
 from app.engine.scheduler import scheduler
 from app.config import settings
 
@@ -31,6 +31,7 @@ def list_notifications(
 @router.post("", response_model=NotificationResponse)
 def create_notification(
     payload: NotificationCreate,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
     interval = payload.interval_seconds
@@ -68,6 +69,7 @@ def create_notification(
         message=f"Watching for {notif.movie_name} ({notif.language}, {notif.format}) at {notif.theatre_name} every {notif.interval_seconds}s"
     ))
     db.commit()
+    background_tasks.add_task(trigger_background_sync_safe)
 
     return notif
 
@@ -84,6 +86,7 @@ def get_notification(notif_id: str, db: Session = Depends(get_db)):
 def update_notification(
     notif_id: str,
     payload: NotificationUpdate,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
     notif = db.query(Notification).filter(Notification.id == notif_id).first()
@@ -131,12 +134,13 @@ def update_notification(
         message="Notification parameters updated."
     ))
     db.commit()
+    background_tasks.add_task(trigger_background_sync_safe)
 
     return notif
 
 
 @router.post("/{notif_id}/pause", response_model=NotificationResponse)
-def pause_notification(notif_id: str, db: Session = Depends(get_db)):
+def pause_notification(notif_id: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     notif = db.query(Notification).filter(Notification.id == notif_id).first()
     if not notif:
         raise HTTPException(status_code=404, detail="Notification not found")
@@ -153,12 +157,13 @@ def pause_notification(notif_id: str, db: Session = Depends(get_db)):
         message="Watching paused by user."
     ))
     db.commit()
+    background_tasks.add_task(trigger_background_sync_safe)
 
     return notif
 
 
 @router.post("/{notif_id}/resume", response_model=NotificationResponse)
-def resume_notification(notif_id: str, db: Session = Depends(get_db)):
+def resume_notification(notif_id: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     notif = db.query(Notification).filter(Notification.id == notif_id).first()
     if not notif:
         raise HTTPException(status_code=404, detail="Notification not found")
@@ -175,12 +180,13 @@ def resume_notification(notif_id: str, db: Session = Depends(get_db)):
         message="Watching resumed by user."
     ))
     db.commit()
+    background_tasks.add_task(trigger_background_sync_safe)
 
     return notif
 
 
 @router.delete("/{notif_id}")
-def delete_notification(notif_id: str, db: Session = Depends(get_db)):
+def delete_notification(notif_id: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     notif = db.query(Notification).filter(Notification.id == notif_id).first()
     if not notif:
         raise HTTPException(status_code=404, detail="Notification not found")
@@ -188,17 +194,19 @@ def delete_notification(notif_id: str, db: Session = Depends(get_db)):
     db.delete(notif)
     db.commit()
     record_tombstone(db, notif_id)
+    background_tasks.add_task(trigger_background_sync_safe)
     return {"message": "Notification deleted successfully"}
 
 
 @router.post("/{notif_id}/check-now", response_model=NotificationResponse)
-async def check_notification_now(notif_id: str, db: Session = Depends(get_db)):
+async def check_notification_now(notif_id: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     notif = db.query(Notification).filter(Notification.id == notif_id).first()
     if not notif:
         raise HTTPException(status_code=404, detail="Notification not found")
     updated = await scheduler.poll_notification_now(notif_id)
     if not updated:
         raise HTTPException(status_code=404, detail="Notification not found")
+    background_tasks.add_task(trigger_background_sync_safe)
     return updated
 
 
