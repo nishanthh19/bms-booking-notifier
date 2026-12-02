@@ -14,8 +14,12 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
 
-# Install Chromium and OS-level Playwright browser dependencies into a world-readable path
-RUN playwright install --with-deps chromium \
+# Install libatomic1 for Playwright driver, then Chromium + OS deps into shared path
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libatomic1 \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && playwright install --with-deps chromium \
     && chmod -R a+rX /ms-playwright
 
 # Copy application code
