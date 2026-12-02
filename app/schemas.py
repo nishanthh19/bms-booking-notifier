@@ -37,6 +37,7 @@ class MovieItem(BaseModel):
     formats_by_language: Dict[str, List[str]] = {}
     event_ids_by_option: Dict[str, str] = {}
     poster: Optional[str] = None
+    genres: Optional[str] = None
     tag: Optional[str] = None
     booking_open: Optional[bool] = True
 
@@ -56,6 +57,10 @@ class MovieOption(BaseModel):
     formats: List[str]
     formats_by_language: Dict[str, List[str]] = {}
     event_ids_by_option: Dict[str, str] = {}
+    release_date: Optional[str] = None
+    poster: Optional[str] = None
+    genres: Optional[str] = None
+    metadata_unpublished: bool = False
 
 
 class TheatreItem(BaseModel):

@@ -188,6 +188,17 @@ def delete_notification(notif_id: str, db: Session = Depends(get_db)):
     return {"message": "Notification deleted successfully"}
 
 
+@router.post("/{notif_id}/check-now", response_model=NotificationResponse)
+async def check_notification_now(notif_id: str, db: Session = Depends(get_db)):
+    notif = db.query(Notification).filter(Notification.id == notif_id).first()
+    if not notif:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    updated = await scheduler.poll_notification_now(notif_id)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Notification not found")
+    return updated
+
+
 @router.get("/{notif_id}/events", response_model=List[EventLogResponse])
 def get_notification_events(notif_id: str, db: Session = Depends(get_db)):
     events = db.query(EventLog).filter(EventLog.notification_id == notif_id).order_by(EventLog.created_at.desc()).all()

@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 from typing import List, Optional, Dict, Any
+from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Query, HTTPException
 from app.bms.client import bms_client
 from app.schemas import (
@@ -61,6 +62,18 @@ async def get_movie_options(
         raise HTTPException(status_code=502, detail=str(e))
 
 
+@router.get("/catalog/search")
+async def search_movies(
+    q: str = Query(..., min_length=1),
+    city: str = Query(default=settings.DEFAULT_CITY)
+):
+    try:
+        results = await bms_client.search_movies(city=city, query=q)
+        return {"data": results, "city": city.lower().strip(), "query": q}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+
 @router.get("/catalog/dates", response_model=List[DateItem])
 async def get_dates(
     city: str = Query(default=settings.DEFAULT_CITY),
@@ -71,9 +84,9 @@ async def get_dates(
         dates = await bms_client.get_dates(city=city, theatre_id=theatre_id, movie_id=movie_id)
         return dates
     except Exception as e:
-        # Failsafe fallback: return 14 days from today
+        # Failsafe fallback: return 14 days from today in Asia/Kolkata IST
         fallback_dates = []
-        today = datetime.now()
+        today = datetime.now(ZoneInfo("Asia/Kolkata"))
         for i in range(14):
             day = today + timedelta(days=i)
             fallback_dates.append({

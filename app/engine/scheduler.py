@@ -2,6 +2,7 @@ import asyncio
 import logging
 from datetime import datetime, timezone, date as dt_date
 from typing import Dict, Any, List, Optional
+from zoneinfo import ZoneInfo
 from sqlalchemy.orm import Session
 from app.config import settings
 from app.db import SessionLocal
@@ -70,7 +71,7 @@ class NotificationScheduler:
 
     async def _process_cycle(self):
         now_utc = utc_now()
-        today_str = dt_date.today().strftime("%Y-%m-%d")
+        today_str = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
 
         db: Session = SessionLocal()
         try:
@@ -155,6 +156,7 @@ class NotificationScheduler:
         movie_name = notifs[0].movie_name if notifs else None
 
         showtimes_data = {"booking_open": False, "theatres": []}
+        fetch_error: Optional[str] = None
         try:
             if distinct_theatres:
                 for tid in distinct_theatres:
@@ -171,7 +173,8 @@ class NotificationScheduler:
                     timeout=25.0
                 )
         except Exception as e:
-            logger.warning(f"Failed to fetch showtimes for group {g_key}: {e}")
+            fetch_error = str(e) or "Request timed out"
+            logger.warning(f"Failed to fetch showtimes for group {g_key}: {fetch_error}")
 
         # Evaluate each notification in the group with DB session
         db: Session = SessionLocal()
@@ -187,6 +190,18 @@ class NotificationScheduler:
                 n.last_checked_at = utc_now()
                 n.updated_at = utc_now()
 
+                if fetch_error and not showtimes_data.get("booking_open"):
+                    n.last_error = fetch_error[:240]
+                    n.last_result_text = f"Check error (retrying): {fetch_error[:120]}"
+                    db.add(EventLog(
+                        notification_id=n.id,
+                        event_type="error",
+                        message=f"BMS fetch error: {fetch_error[:240]}"
+                    ))
+                    db.commit()
+                    continue
+
+                n.last_error = None
                 is_matched, matched_shows, reason = evaluate_notification(n, showtimes_data)
                 n.last_result_text = reason
 
@@ -247,6 +262,29 @@ class NotificationScheduler:
             except Exception:
                 pass
             db.close()
+
+    async def poll_notification_now(self, notif_id: str) -> Optional[Notification]:
+        """Triggers an immediate poll for a specific active notification."""
+        db: Session = SessionLocal()
+        try:
+            n = db.query(Notification).filter(Notification.id == notif_id).first()
+            if not n:
+                return None
+            if n.status != "active":
+                n.status = "active"
+                db.commit()
+            g_key = f"{n.city.lower().strip()}:{n.movie_id.strip()}:{n.date.strip()}"
+            snapshot = [n]
+        finally:
+            db.close()
+
+        await self._poll_group(g_key, snapshot)
+
+        db2: Session = SessionLocal()
+        try:
+            return db2.query(Notification).filter(Notification.id == notif_id).first()
+        finally:
+            db2.close()
 
 
 scheduler = NotificationScheduler()
