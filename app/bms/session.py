@@ -101,6 +101,14 @@ class BMSSessionManager:
                 "viewport": {"width": 1280, "height": 800},
                 "locale": "en-IN",
                 "timezone_id": "Asia/Kolkata",
+                "user_agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/131.0.0.0 Safari/537.36"
+                ),
+                "extra_http_headers": {
+                    "Accept-Language": "en-IN,en-US;q=0.9,en;q=0.8",
+                },
                 "args": browser_args,
             }
 
@@ -110,6 +118,12 @@ class BMSSessionManager:
                 launch_kwargs["channel"] = "chrome"
 
             self._context = await self._playwright.chromium.launch_persistent_context(**launch_kwargs)
+            try:
+                await self._context.add_init_script(
+                    "Object.defineProperty(navigator, 'webdriver', { get: () => undefined });"
+                )
+            except Exception:
+                pass
 
         return self._context
 
