@@ -9,10 +9,12 @@ from app.schemas import (
     NotificationResponse,
     EventLogResponse
 )
+from app.auth import require_auth
+from app.api.sync import record_tombstone
 from app.engine.scheduler import scheduler
 from app.config import settings
 
-router = APIRouter(prefix="/api/notifications", tags=["notifications"])
+router = APIRouter(prefix="/api/notifications", tags=["notifications"], dependencies=[Depends(require_auth)])
 
 
 @router.get("", response_model=List[NotificationResponse])
@@ -185,6 +187,7 @@ def delete_notification(notif_id: str, db: Session = Depends(get_db)):
 
     db.delete(notif)
     db.commit()
+    record_tombstone(db, notif_id)
     return {"message": "Notification deleted successfully"}
 
 

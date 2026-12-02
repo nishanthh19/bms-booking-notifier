@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from app.auth import require_auth
 from app.db import get_db
 from app.schemas import SettingResponse, SettingUpdate, TestEmailRequest, ScraperStatusResponse
 from app.config import settings
@@ -19,7 +20,7 @@ def health_check():
     }
 
 
-@router.get("/api/settings", response_model=SettingResponse)
+@router.get("/api/settings", response_model=SettingResponse, dependencies=[Depends(require_auth)])
 def get_settings(db: Session = Depends(get_db)):
     default_interval = scheduler.get_global_default_interval(db)
     return {
@@ -32,13 +33,13 @@ def get_settings(db: Session = Depends(get_db)):
     }
 
 
-@router.post("/api/settings", response_model=SettingResponse)
+@router.post("/api/settings", response_model=SettingResponse, dependencies=[Depends(require_auth)])
 def update_settings(payload: SettingUpdate, db: Session = Depends(get_db)):
     scheduler.set_global_default_interval(db, payload.default_interval_seconds)
     return get_settings(db)
 
 
-@router.post("/api/system/test-email")
+@router.post("/api/system/test-email", dependencies=[Depends(require_auth)])
 async def send_test_email(payload: TestEmailRequest):
     if not settings.is_smtp_configured:
         raise HTTPException(
@@ -56,6 +57,6 @@ async def send_test_email(payload: TestEmailRequest):
     return {"message": f"Test email sent successfully to {payload.to}"}
 
 
-@router.get("/api/system/scraper-status", response_model=ScraperStatusResponse)
+@router.get("/api/system/scraper-status", response_model=ScraperStatusResponse, dependencies=[Depends(require_auth)])
 def get_scraper_status():
     return bms_client.status

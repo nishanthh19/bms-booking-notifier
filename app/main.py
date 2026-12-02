@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from app.config import settings
 from app.db import init_db
-from app.api import catalog, notifications, system
+from app.api import auth, catalog, notifications, sync, system
 from app.engine.scheduler import scheduler
 from app.bms.session import session_manager
 from app.bms.client import bms_client
@@ -119,8 +119,10 @@ async def add_no_cache_headers(request, call_next):
     return response
 
 # Include API Routers
+app.include_router(auth.router)
 app.include_router(catalog.router)
 app.include_router(notifications.router)
+app.include_router(sync.router)
 app.include_router(system.router)
 
 # Mount static files

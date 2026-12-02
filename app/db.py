@@ -1,10 +1,11 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 from app.config import settings
 
 engine = create_engine(
     settings.DATABASE_URL,
-    connect_args={"check_same_thread": False} if "sqlite" in settings.DATABASE_URL else {}
+    connect_args={"check_same_thread": False} if "sqlite" in settings.DATABASE_URL else {},
+    pool_pre_ping=True,
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -23,12 +24,12 @@ def init_db():
     from app import models  # noqa: F401
     Base.metadata.create_all(bind=engine)
     try:
-        with engine.connect() as conn:
-            from sqlalchemy import text
-            res = conn.execute(text("PRAGMA table_info(notifications)"))
-            cols = [r[1] for r in res.fetchall()]
-            if cols and "is_checking" not in cols:
-                conn.execute(text("ALTER TABLE notifications ADD COLUMN is_checking BOOLEAN DEFAULT 0"))
-                conn.commit()
+        inspector = inspect(engine)
+        if "notifications" in inspector.get_table_names():
+            cols = [c["name"] for c in inspector.get_columns("notifications")]
+            if "is_checking" not in cols:
+                with engine.connect() as conn:
+                    conn.execute(text("ALTER TABLE notifications ADD COLUMN is_checking BOOLEAN DEFAULT FALSE"))
+                    conn.commit()
     except Exception:
         pass

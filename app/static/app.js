@@ -8,6 +8,9 @@ let selectedMovieObj = null;
 let appSettings = {};
 let activeDates = [];
 let activeMovieRequestId = 0;
+let isAuthenticated = false;
+let pollTimer = null;
+let serverSyncRemoteUrl = "";
 
 // Helpers
 function showToast(message, type = "info") {
@@ -1068,6 +1071,7 @@ document.getElementById("create-form").addEventListener("submit", async (e) => {
 
 // Load Notifications & Update KPI Strip
 async function loadNotifications() {
+  if (!isAuthenticated) return;
   const statusFilter = document.getElementById("status-filter").value;
   const searchQuery = (document.getElementById("notif-search-input")?.value || "").trim().toLowerCase();
   const tbody = document.getElementById("notifs-tbody");
@@ -1075,6 +1079,10 @@ async function loadNotifications() {
   let url = `/api/notifications?_t=${Date.now()}`;
   try {
     const res = await fetch(url, { cache: "no-store" });
+    if (res.status === 401) {
+      showAuthScreen("Session expired. Please sign in again.");
+      return;
+    }
     if (!res.ok) throw new Error("Failed to load notifications");
     const allNotifs = await res.json();
     currentNotifications = allNotifs;
@@ -1484,18 +1492,213 @@ document.querySelectorAll(".modal-overlay").forEach(overlay => {
   });
 });
 
-// Background table polling (1.5s)
-setInterval(loadNotifications, 1500);
+// Auth, Sync & Polling Helpers
+function getDefaultSyncRemoteUrl() {
+  const stored = (localStorage.getItem("bms_sync_remote_url") || "").trim();
+  if (stored) return stored;
+  if (serverSyncRemoteUrl) return serverSyncRemoteUrl;
+  const host = window.location.hostname;
+  if (host === "127.0.0.1" || host === "localhost") {
+    return "https://bms-booking-notifier.onrender.com";
+  }
+  return "";
+}
 
-// App Bootstrap
-window.addEventListener("DOMContentLoaded", async () => {
-  startIstClock();
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(loadNotifications, 1500);
+}
+
+function stopPolling() {
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+}
+
+function showAuthError(msg) {
+  const errEl = document.getElementById("login-error");
+  if (!errEl) return;
+  errEl.textContent = msg || "";
+  errEl.classList.toggle("hidden", !msg);
+  errEl.style.display = msg ? "block" : "none";
+}
+
+function showAuthScreen(errorMsg = "") {
+  isAuthenticated = false;
+  stopPolling();
+  const authEl = document.getElementById("auth-screen");
+  const shellEl = document.getElementById("app-shell");
+  if (authEl) {
+    authEl.classList.remove("hidden");
+    authEl.style.display = "flex";
+  }
+  if (shellEl) {
+    shellEl.classList.add("hidden");
+    shellEl.style.display = "none";
+  }
+  showAuthError(errorMsg);
+}
+
+function showAppShell(username, syncRemoteUrl = "") {
+  isAuthenticated = true;
+  if (syncRemoteUrl) {
+    serverSyncRemoteUrl = syncRemoteUrl;
+  }
+  const authEl = document.getElementById("auth-screen");
+  const shellEl = document.getElementById("app-shell");
+  if (authEl) {
+    authEl.classList.add("hidden");
+    authEl.style.display = "none";
+  }
+  if (shellEl) {
+    shellEl.classList.remove("hidden");
+    shellEl.style.display = "";
+  }
+  const userLabel = document.getElementById("auth-user-label");
+  if (userLabel) {
+    userLabel.textContent = username || "nishanthh19";
+  }
+  const syncInput = document.getElementById("sync-remote-url-input");
+  if (syncInput && !syncInput.value.trim()) {
+    syncInput.value = getDefaultSyncRemoteUrl();
+  }
+  showAuthError("");
+  startPolling();
+}
+
+async function bootAuthenticatedDashboard() {
   const savedEmail = localStorage.getItem("bms_last_email");
-  if (savedEmail) {
-    document.getElementById("email-input").value = savedEmail;
+  const emailInput = document.getElementById("email-input");
+  if (savedEmail && emailInput && !emailInput.value) {
+    emailInput.value = savedEmail;
   }
   await loadSystemStatus();
   await loadCities();
   await loadNotifications();
   updateBuilderProgress();
+}
+
+async function checkAuthAndBoot() {
+  try {
+    const res = await fetch(`/api/auth/me?_t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) {
+      showAuthScreen();
+      return;
+    }
+    const data = await res.json();
+    if (data.authenticated) {
+      showAppShell(data.username, data.sync_remote_url || "");
+      await bootAuthenticatedDashboard();
+    } else {
+      showAuthScreen();
+    }
+  } catch (err) {
+    console.error("Auth check failed:", err);
+    showAuthScreen();
+  }
+}
+
+async function syncWithPeer() {
+  const syncInput = document.getElementById("sync-remote-url-input");
+  const remoteUrl = ((syncInput ? syncInput.value : "") || getDefaultSyncRemoteUrl()).trim();
+  if (!remoteUrl) {
+    showToast("Set your Online/Peer Sync URL in Settings first", "error");
+    return;
+  }
+  localStorage.setItem("bms_sync_remote_url", remoteUrl);
+
+  const quickBtn = document.getElementById("btn-quick-sync");
+  const modalBtn = document.getElementById("btn-sync-now");
+  [quickBtn, modalBtn].forEach(btn => {
+    if (btn) btn.disabled = true;
+  });
+
+  try {
+    const res = await fetch("/api/sync/now", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ remote_url: remoteUrl })
+    });
+    if (res.status === 401) {
+      showAuthScreen("Session expired. Please sign in again.");
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.detail || "Sync failed");
+    }
+    await loadNotifications();
+    const rStats = data.remote_stats || {};
+    const lStats = data.local_stats || {};
+    const pushed = (rStats.inserted || 0) + (rStats.updated || 0);
+    const pulled = (lStats.inserted || 0) + (lStats.updated || 0);
+    showToast(`Synced with ${data.remote_url} (pushed ${pushed}, pulled ${pulled})`, "success");
+  } catch (err) {
+    showToast(err.message || "Sync failed", "error");
+  } finally {
+    [quickBtn, modalBtn].forEach(btn => {
+      if (btn) btn.disabled = false;
+    });
+  }
+}
+
+document.getElementById("login-form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const usernameEl = document.getElementById("login-username");
+  const passwordEl = document.getElementById("login-password");
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  const username = (usernameEl?.value || "").trim();
+  const password = passwordEl?.value || "";
+
+  showAuthError("");
+  if (submitBtn) submitBtn.disabled = true;
+
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showAuthError(data.detail || "Invalid username or password");
+      return;
+    }
+    if (passwordEl) passwordEl.value = "";
+    showAppShell(data.username, data.sync_remote_url || "");
+    showToast(`Signed in as ${data.username}`, "success");
+    await bootAuthenticatedDashboard();
+  } catch (err) {
+    showAuthError("Unable to reach server. Please try again.");
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+});
+
+document.getElementById("btn-logout")?.addEventListener("click", async () => {
+  try {
+    await fetch("/api/auth/logout", { method: "POST" });
+  } catch {
+    // ignore network errors on logout
+  }
+  showAuthScreen();
+  showToast("Signed out", "info");
+});
+
+document.getElementById("btn-quick-sync")?.addEventListener("click", syncWithPeer);
+document.getElementById("btn-sync-now")?.addEventListener("click", syncWithPeer);
+document.getElementById("sync-remote-url-input")?.addEventListener("change", (e) => {
+  const val = (e.target.value || "").trim();
+  if (val) {
+    localStorage.setItem("bms_sync_remote_url", val);
+  } else {
+    localStorage.removeItem("bms_sync_remote_url");
+  }
+});
+
+// App Bootstrap
+window.addEventListener("DOMContentLoaded", async () => {
+  startIstClock();
+  await checkAuthAndBoot();
 });

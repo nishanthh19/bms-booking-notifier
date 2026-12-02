@@ -28,8 +28,18 @@ def setup_test_env():
     settings.MOCK_BMS = orig_mock
 
 
+def _login_client(client):
+    from app.config import settings
+    login_res = client.post(
+        "/api/auth/login",
+        json={"username": settings.AUTH_USERNAME, "password": settings.AUTH_PASSWORD},
+    )
+    assert login_res.status_code == 200
+
+
 def test_e2e_api_catalog():
     with TestClient(app) as client:
+        _login_client(client)
         # 1. Cities
         res = client.get("/api/catalog/cities")
         assert res.status_code == 200
@@ -82,6 +92,7 @@ def test_e2e_api_catalog():
 @pytest.mark.asyncio
 async def test_e2e_notification_lifecycle_and_trigger():
     with TestClient(app) as client:
+        _login_client(client)
         # Create notification
         target_date = (dt_date.today() + timedelta(days=2)).strftime("%Y-%m-%d")
         payload = {

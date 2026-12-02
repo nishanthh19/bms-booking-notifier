@@ -1,7 +1,8 @@
 from datetime import datetime, timedelta
 from typing import List, Optional, Dict, Any
 from zoneinfo import ZoneInfo
-from fastapi import APIRouter, Query, HTTPException
+from fastapi import APIRouter, Query, HTTPException, Depends
+from app.auth import require_auth
 from app.bms.client import bms_client
 from app.schemas import (
     CitiesResponse,
@@ -12,7 +13,7 @@ from app.schemas import (
 )
 from app.config import settings
 
-router = APIRouter(prefix="/api", tags=["catalog"])
+router = APIRouter(prefix="/api", tags=["catalog"], dependencies=[Depends(require_auth)])
 
 
 @router.get("/catalog/cities", response_model=CitiesResponse)

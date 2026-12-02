@@ -7,11 +7,36 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>BMS Radar — Real-Time BookMyShow Ticket Notifier</title>
-  <link rel="stylesheet" href="/static/styles.css?v=20261202_1">
+  <link rel="stylesheet" href="/static/styles.css?v=20261202_2">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><text y=%2226%22 font-size=%2226%22>🎟️</text></svg>">
 </head>
 <body>
-  <div class="app-shell">
+  <!-- Single-Account Sign In Gate -->
+  <div id="auth-screen" class="auth-screen" style="display: none;">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="brand-badge">🎟️</div>
+        <div>
+          <h1>BMS Radar</h1>
+          <p>Sign in to manage &amp; sync your BookMyShow watchers</p>
+        </div>
+      </div>
+      <form id="login-form">
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" placeholder="nishanthh19" autocomplete="username" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter password" autocomplete="current-password" required>
+        </div>
+        <div id="login-error" class="inline-error" style="display: none; margin-bottom: 12px;"></div>
+        <button type="submit" id="btn-login" class="btn btn-cta">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell" style="display: none;">
     <!-- Top Studio Header -->
     <header class="top-nav">
       <div class="nav-inner">
@@ -33,11 +58,18 @@
             <span class="clock-label">IST</span>
             <span id="live-ist-clock" class="clock-value">--:--:--</span>
           </div>
+          <span class="user-pill">👤 <span id="auth-user-label">nishanthh19</span></span>
+          <button id="btn-quick-sync" class="btn btn-glass btn-sm" title="Sync watchers between offline & online">
+            🔄 Sync
+          </button>
           <button id="btn-open-debug" class="btn btn-glass btn-sm" title="Inspect live BookMyShow API sources">
             🔍 Telemetry
           </button>
           <button id="btn-open-settings" class="btn btn-glass btn-sm">
             ⚙️ Settings
+          </button>
+          <button id="btn-logout" class="btn btn-glass btn-sm" title="Sign out">
+            Sign Out
           </button>
         </div>
       </div>
@@ -381,6 +413,16 @@
 
         <hr class="modal-divider">
 
+        <h4 class="modal-subhead">🔄 Offline ↔ Online Sync</h4>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="sync-remote-url-input">Peer Instance URL</label>
+          <input type="url" id="sync-remote-url-input" placeholder="https://bms-booking-notifier.onrender.com">
+          <span class="help-text">Syncs all active/triggered watchers with your peer instance using your signed-in account.</span>
+        </div>
+        <button id="btn-sync-now" class="btn btn-secondary btn-sm" style="margin-bottom: 20px;">Sync Watchers Now</button>
+
+        <hr class="modal-divider">
+
         <h4 class="modal-subhead">🧪 Verify SMTP Delivery</h4>
         <div class="form-group" style="margin-bottom: 12px;">
           <label for="test-email-input">Recipient for Test Email</label>
@@ -457,6 +499,6 @@
   <!-- Toast Container -->
   <div id="toast-container"></div>
 
-  <script src="/static/app.js?v=20261202_1"></script>
+  <script src="/static/app.js?v=20261202_2"></script>
 </body>
 </html>

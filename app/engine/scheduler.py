@@ -19,6 +19,7 @@ class NotificationScheduler:
         self._is_running = False
         self._task: Optional[asyncio.Task] = None
         self._group_last_polled: Dict[str, float] = {}
+        self._last_remote_sync: float = 0.0
         self._lock = asyncio.Lock()
 
     def get_global_default_interval(self, db: Session) -> int:
@@ -63,6 +64,15 @@ class NotificationScheduler:
         while self._is_running:
             try:
                 await self._process_cycle()
+                if settings.SYNC_REMOTE_URL:
+                    now_ts = asyncio.get_event_loop().time()
+                    if (now_ts - self._last_remote_sync) >= 30.0:
+                        self._last_remote_sync = now_ts
+                        from app.api.sync import sync_with_remote
+                        try:
+                            await sync_with_remote()
+                        except Exception as sync_err:
+                            logger.debug(f"Background remote sync skipped/failed: {sync_err}")
             except Exception as e:
                 logger.error(f"Error in scheduler cycle: {e}", exc_info=True)
 
