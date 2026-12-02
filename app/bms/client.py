@@ -1,0 +1,1079 @@
+import asyncio
+import json
+import logging
+import re
+import time
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from typing import Dict, Any, List, Optional
+import httpx
+from app.config import settings
+from app.bms.session import session_manager
+from app.bms.parsers import (
+    parse_regions_response,
+    parse_movies_response,
+    parse_theatres_response,
+    parse_showtimes_response
+)
+
+logger = logging.getLogger("bms_client")
+LOGS_DIR = Path("logs")
+LOGS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+class BMSClient:
+    def __init__(self):
+        self._client: Optional[httpx.AsyncClient] = None
+        self._consecutive_failures = 0
+        self._last_success_at: Optional[datetime] = None
+        self._last_failure_at: Optional[datetime] = None
+        self._last_error_message: Optional[str] = None
+        self._last_alert_sent_at: Optional[datetime] = None
+
+        # In-memory caches with 60-second TTL: key -> (timestamp, data, metadata)
+        self._cache_movies: Dict[str, tuple[float, List[Dict[str, Any]], Dict[str, Any]]] = {}
+        self._cache_theatres: Dict[str, tuple[float, List[Dict[str, Any]], Dict[str, Any]]] = {}
+        self._cache_theatre_movies: Dict[str, tuple[float, Dict[str, Any], Dict[str, Any]]] = {}
+        self._cache_upcoming_movies: Dict[str, tuple[float, List[Dict[str, Any]]]] = {}
+        self._cache_cities: Optional[tuple[float, List[Dict[str, Any]], Dict[str, Any]]] = None
+
+        # Region codes map learned dynamically from BMS
+        self._region_codes: Dict[str, str] = {}
+
+        # Debug source tracker for GET /api/debug/source
+        self.last_debug_sources: Dict[str, Dict[str, Any]] = {}
+
+        # Mock mode poll counter for (city, movie_id, date)
+        self._mock_poll_counts: Dict[str, int] = {}
+
+    async def get_http_client(self) -> httpx.AsyncClient:
+        if self._client is None or self._client.is_closed:
+            self._client = httpx.AsyncClient(
+                http2=True,
+                timeout=12.0,
+                follow_redirects=True,
+                limits=httpx.Limits(max_keepalive_connections=5, max_connections=10)
+            )
+        return self._client
+
+    @property
+    def is_healthy(self) -> bool:
+        return self._consecutive_failures < 5
+
+    @property
+    def status(self) -> Dict[str, Any]:
+        return {
+            "is_healthy": self.is_healthy,
+            "consecutive_failures": self._consecutive_failures,
+            "last_success_at": self._last_success_at,
+            "last_failure_at": self._last_failure_at,
+            "last_error_message": self._last_error_message,
+            "session_active": bool(session_manager._last_refresh_at)
+        }
+
+    def _record_success(self):
+        self._consecutive_failures = 0
+        self._last_success_at = datetime.now(timezone.utc)
+        self._last_error_message = None
+
+    async def _record_failure(self, err_msg: str):
+        self._consecutive_failures += 1
+        self._last_failure_at = datetime.now(timezone.utc)
+        self._last_error_message = err_msg
+        logger.warning(f"BMS Scraper failure ({self._consecutive_failures}/5): {err_msg}")
+
+    def _record_debug(self, endpoint: str, url: str, status_code: int, size: int, count: int, city: str, region: str, cached: bool, mock: bool):
+        self.last_debug_sources[endpoint] = {
+            "endpoint": endpoint,
+            "upstream_url": url,
+            "http_status": status_code,
+            "response_size": size,
+            "parse_count": count,
+            "city": city,
+            "region_code": region,
+            "cached": cached,
+            "mock": mock,
+            "fetched_at": datetime.now(timezone.utc).isoformat()
+        }
+
+    async def get_region_code(self, city_slug: str) -> str:
+        """Resolves region code dynamically from BMS regions data."""
+        city_slug = city_slug.lower().strip()
+        if city_slug in self._region_codes:
+            return self._region_codes[city_slug]
+
+        # Ensure cities are loaded to populate region codes map
+        await self.get_cities()
+        if city_slug in self._region_codes:
+            return self._region_codes[city_slug]
+
+        # Common known direct codes fallback
+        known = {
+            "coimbatore": "COIM",
+            "bengaluru": "BANG",
+            "bangalore": "BANG",
+            "mumbai": "MUMBAI",
+            "delhi": "NCR",
+            "national-capital-region-ncr": "NCR",
+            "ncr": "NCR",
+            "hyderabad": "HYD",
+            "chennai": "CHEN",
+            "pune": "PUNE",
+            "kolkata": "KOLK",
+            "chandigarh": "CHD",
+            "ahmedabad": "AHD",
+            "kochi": "KOCH"
+        }
+        return known.get(city_slug, city_slug.upper()[:4])
+
+    # 1. Cities
+    async def get_cities(self, force_refresh: bool = False) -> Dict[str, Any]:
+        now = time.time()
+        if not force_refresh and self._cache_cities:
+            ts, data, meta = self._cache_cities
+            if (now - ts) < 60:
+                self._record_debug("cities", meta.get("request_url", ""), 200, 0, len(data), "", "", True, settings.MOCK_BMS)
+                return {"data": data, "metadata": meta}
+
+        # Handle Mock Mode only when MOCK_BMS is true
+        if settings.MOCK_BMS:
+            mock_cities = [
+                {"code": "COIM", "name": "Coimbatore", "slug": "coimbatore", "is_top": True},
+                {"code": "BANG", "name": "Bengaluru", "slug": "bengaluru", "is_top": True},
+                {"code": "MUMBAI", "name": "Mumbai", "slug": "mumbai", "is_top": True},
+                {"code": "NCR", "name": "Delhi-NCR", "slug": "national-capital-region-ncr", "is_top": True}
+            ]
+            for c in mock_cities:
+                self._region_codes[c["slug"]] = c["code"]
+            meta = {
+                "source": "mock_provider",
+                "fetched_at": datetime.now(timezone.utc).isoformat(),
+                "city": "all",
+                "request_url": "mock://regions"
+            }
+            self._record_debug("cities", "mock://regions", 200, 0, len(mock_cities), "", "", False, True)
+            return {"data": mock_cities, "metadata": meta}
+
+        url = "https://in.bookmyshow.com/api/explore/v1/discover/regions"
+        client = await self.get_http_client()
+        session = await session_manager.get_session()
+
+        raw_data = None
+        status = 0
+        try:
+            resp = await client.get(url, headers=session["headers"], cookies=session["cookies"])
+            status = resp.status_code
+            if status == 200:
+                raw_data = resp.json()
+        except Exception as e:
+            logger.warning(f"HTTP GET error for {url}: {e}")
+
+        # Fallback to browser evaluate if blocked
+        if not raw_data:
+            try:
+                js_fetch = """async () => {
+                    const r = await fetch('https://in.bookmyshow.com/api/explore/v1/discover/regions');
+                    return await r.json();
+                }"""
+                raw_data = await session_manager.evaluate_in_page("https://in.bookmyshow.com", js_fetch)
+                status = 200
+            except Exception as e:
+                logger.error(f"Failed to fetch live regions: {e}")
+                raise RuntimeError(f"Could not load cities from BookMyShow: {e}")
+
+        cities = parse_regions_response(raw_data)
+        if not cities:
+            raise RuntimeError("Could not load cities from BookMyShow: Empty response received.")
+
+        for c in cities:
+            self._region_codes[c["slug"]] = c["code"]
+            self._region_codes[c["name"].lower()] = c["code"]
+
+        meta = {
+            "source": "bookmyshow_live",
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "city": "all",
+            "request_url": url
+        }
+        self._cache_cities = (now, cities, meta)
+        self._record_success()
+        self._record_debug("cities", url, status, len(str(raw_data)), len(cities), "all", "all", False, False)
+        return {"data": cities, "metadata": meta}
+
+    # 2. Live Movies for City
+    async def get_movies(self, city: str, force_refresh: bool = False) -> Dict[str, Any]:
+        city_slug = city.lower().strip()
+        now = time.time()
+
+        if not force_refresh and city_slug in self._cache_movies:
+            ts, data, meta = self._cache_movies[city_slug]
+            if (now - ts) < 60:
+                self._record_debug("movies", meta.get("request_url", ""), 200, 0, len(data), city_slug, "", True, settings.MOCK_BMS)
+                return {"data": data, "metadata": meta}
+
+        # Mock Mode
+        if settings.MOCK_BMS:
+            mock_movies = [
+                {"id": "ET00516631", "name": "Scene", "status": "now_showing", "languages": ["Tamil"], "formats": ["2D"], "poster": ""},
+                {"id": "ET00525702", "name": "John Doe", "status": "now_showing", "languages": ["Tamil"], "formats": ["2D"], "poster": ""},
+                {"id": "ET00451914", "name": "Ramayana", "status": "upcoming", "languages": ["Any Language"], "formats": ["Any Format"], "poster": "", "tag": "Booking not open yet"}
+            ]
+            meta = {
+                "source": "mock_provider",
+                "fetched_at": datetime.now(timezone.utc).isoformat(),
+                "city": city_slug,
+                "request_url": f"mock://movies-{city_slug}"
+            }
+            self._record_debug("movies", f"mock://movies-{city_slug}", 200, 0, len(mock_movies), city_slug, "", False, True)
+            return {"data": mock_movies, "metadata": meta}
+
+        explore_url = f"https://in.bookmyshow.com/explore/movies-{city_slug}"
+        logger.info(f"Fetching real BMS movies for {city_slug} via Playwright...")
+
+        js_extract = """() => {
+            const anchors = Array.from(document.querySelectorAll('a[href*="/movies/"]'));
+            const results = [];
+            const seen = new Set();
+            for (const a of anchors) {
+                const href = a.href;
+                const match = href.match(/\\/movies\\/[^\\/]+\\/([^\\/]+)\\/([A-Z0-9]+)/i);
+                if (match) {
+                    const id = match[2].trim();
+                    if (!seen.has(id)) {
+                        seen.add(id);
+                        const lines = a.innerText.split('\\n').map(l => l.trim()).filter(Boolean);
+                        const title = (lines[0] || match[1]).replace(/\\(.*?\\)/g, '').trim();
+                        
+                        let langs = [];
+                        let fmts = [];
+                        for (const line of lines.slice(1)) {
+                            const parts = line.split(',').map(s => s.trim());
+                            for (const p of parts) {
+                                const pLow = p.toLowerCase();
+                                if (['tamil', 'telugu', 'hindi', 'english', 'kannada', 'malayalam', 'bengali', 'marathi', 'punjabi', 'gujarati'].includes(pLow)) {
+                                    const cap = p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
+                                    if (!langs.includes(cap)) langs.push(cap);
+                                }
+                                if (['2d', '3d', 'imax 2d', 'imax 3d', '4dx', '4dx 3d', 'ice', 'screenx', 'dolby atmos', 'dolby cinema 2d', 'epiq', 'hdr by barco'].includes(pLow)) {
+                                    const fmtUpper = p.toUpperCase();
+                                    if (!fmts.includes(fmtUpper)) fmts.push(fmtUpper);
+                                }
+                            }
+                        }
+                        
+                        results.push({
+                            id: id,
+                            name: title,
+                            status: "now_showing",
+                            languages: langs.length > 0 ? langs : ["Any Language"],
+                            formats: fmts.length > 0 ? fmts : ["Any Format"],
+                            url: href
+                        });
+                    }
+                }
+            }
+            return results;
+        }"""
+
+        try:
+            movies_list = await session_manager.evaluate_in_page(explore_url, js_extract, wait_ms=3000)
+        except Exception as e:
+            await self._record_failure(str(e))
+            raise RuntimeError(f"Could not load movies from BookMyShow for {city_slug}: {e}")
+
+        # Validate: Drop items missing real BMS ID or name
+        validated_movies = []
+        for m in (movies_list or []):
+            if m.get("id") and m.get("name"):
+                validated_movies.append(m)
+            else:
+                logger.warning(f"Dropping invalid movie missing ID or Name: {m}")
+
+        if not validated_movies:
+            raise RuntimeError(f"Could not load movies from BookMyShow: No valid movies found for {city_slug}.")
+
+        region_code = await self.get_region_code(city_slug)
+        meta = {
+            "source": "bookmyshow_live",
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "city": city_slug,
+            "region_code": region_code,
+            "request_url": explore_url
+        }
+        self._cache_movies[city_slug] = (now, validated_movies, meta)
+        self._record_success()
+        self._record_debug("movies", explore_url, 200, 0, len(validated_movies), city_slug, region_code, False, False)
+        return {"data": validated_movies, "metadata": meta}
+
+    # 3. Live Theatres for City
+    async def get_theatres(self, city: str, force_refresh: bool = False) -> Dict[str, Any]:
+        city_slug = city.lower().strip()
+        now = time.time()
+
+        if not force_refresh and city_slug in self._cache_theatres:
+            ts, data, meta = self._cache_theatres[city_slug]
+            if (now - ts) < 60 and len(data) > 0:
+                self._record_debug("theatres", meta.get("request_url", ""), 200, 0, len(data), city_slug, "", True, settings.MOCK_BMS)
+                return {"data": data, "metadata": meta}
+
+        # Mock Mode
+        if settings.MOCK_BMS:
+            mock_theatres = [
+                {"id": "PFSC", "name": "PVR: Alveal Fun Savvy Mall, Coimbatore", "area": "PN Pudur", "city": city_slug},
+                {"id": "BWCB", "name": "Broadway Cinemas: Coimbatore", "area": "Coimbatore", "city": city_slug},
+                {"id": "KOVI", "name": "Kovai Shanti Complex 4K 3D: Coimbatore", "area": "Coimbatore", "city": city_slug}
+            ]
+            meta = {
+                "source": "mock_provider",
+                "fetched_at": datetime.now(timezone.utc).isoformat(),
+                "city": city_slug,
+                "request_url": f"mock://theatres-{city_slug}"
+            }
+            self._record_debug("theatres", f"mock://theatres-{city_slug}", 200, 0, len(mock_theatres), city_slug, "", False, True)
+            return {"data": mock_theatres, "metadata": meta}
+
+        # Real Live BMS Extraction
+        # Get now-showing movies in this city to open real showtimes page
+        movies_res = await self.get_movies(city_slug)
+        now_movies = [m for m in movies_res["data"] if m["status"] == "now_showing"]
+        if not now_movies:
+            raise RuntimeError(f"Could not load theatres from BookMyShow: No active movies found in {city_slug} to extract venues.")
+
+        first_movie = now_movies[0]
+        movie_url = first_movie["url"]
+        logger.info(f"Navigating to {movie_url} to resolve live BookMyShow cinemas for {city_slug}...")
+
+        # Script to navigate and extract authentic cinema links
+        js_extract_venues = """async () => {
+            // Check if Book tickets button exists and click
+            const btn = Array.from(document.querySelectorAll('a, button')).find(b => (b.innerText||'').toLowerCase().includes('book tickets'));
+            if (btn) {
+                btn.click();
+                await new Promise(r => setTimeout(r, 3500));
+            }
+
+            const links = Array.from(document.querySelectorAll('a[href*="/cinemas/"]'));
+            const results = [];
+            const seen = new Set();
+            for (const a of links) {
+                const href = a.href;
+                const match = href.match(/\\/cinemas\\/[^\\/]+\\/([^\\/]+)\\/([A-Z0-9]+)/i);
+                const name = a.innerText.trim();
+                if (match && name) {
+                    const id = match[2].toUpperCase().trim();
+                    if (!seen.has(id)) {
+                        seen.add(id);
+                        results.push({
+                            id: id,
+                            name: name,
+                            href: href
+                        });
+                    }
+                }
+            }
+            return {
+                url: window.location.href,
+                venues: results
+            };
+        }"""
+
+        venues_result = None
+        try:
+            venues_result = await session_manager.evaluate_in_page(movie_url, js_extract_venues, wait_ms=2500)
+        except Exception as e:
+            await self._record_failure(str(e))
+            raise RuntimeError(f"Could not load theatres from BookMyShow: {e}")
+
+        raw_venues = venues_result.get("venues", []) if isinstance(venues_result, dict) else []
+        theatres = parse_theatres_response(raw_venues, city=city_slug)
+
+        # STRICT: Validate and NEVER return or cache empty result
+        if not theatres or len(theatres) == 0:
+            raise RuntimeError(f"Could not load theatres from BookMyShow: No authentic venues detected on showtimes page for {city_slug}.")
+
+        region_code = await self.get_region_code(city_slug)
+        meta = {
+            "source": "bookmyshow_live",
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "city": city_slug,
+            "region_code": region_code,
+            "request_url": venues_result.get("url", movie_url)
+        }
+        self._cache_theatres[city_slug] = (now, theatres, meta)
+        self._record_success()
+        self._record_debug("theatres", meta["request_url"], 200, 0, len(theatres), city_slug, region_code, False, False)
+        return {"data": theatres, "metadata": meta}
+
+    # 4. Live Movies for Theatre (Grouped)
+    async def get_movies_for_theatre(self, city: str, theatre_id: str, force_refresh: bool = False) -> Dict[str, Any]:
+        city_slug = city.lower().strip()
+        theatre_id_clean = theatre_id.strip().upper()
+        cache_key = f"{city_slug}:{theatre_id_clean}"
+        now = time.time()
+
+        if not force_refresh and cache_key in self._cache_theatre_movies:
+            ts, data, meta = self._cache_theatre_movies[cache_key]
+            if (now - ts) < 60:
+                self._record_debug("theatre_movies", meta.get("request_url", ""), 200, 0, len(data.get("now_showing_at_theatre", [])), city_slug, "", True, settings.MOCK_BMS)
+                return {"data": data, "metadata": meta}
+
+        # Mock Mode
+        if settings.MOCK_BMS:
+            mock_data = {
+                "now_showing_at_theatre": [
+                    {"id": "ET00516631", "name": "Scene", "status": "now_showing", "languages": ["Tamil"], "formats": ["2D"], "poster": "", "booking_open": True},
+                    {"id": "ET00525702", "name": "John Doe", "status": "now_showing", "languages": ["Tamil"], "formats": ["2D"], "poster": "", "booking_open": True}
+                ],
+                "upcoming_in_city": [
+                    {"id": "ET00451914", "name": "Ramayana", "status": "upcoming", "languages": ["Any Language"], "formats": ["Any Format"], "poster": "", "booking_open": False, "tag": "Booking not open yet"}
+                ]
+            }
+            meta = {
+                "source": "mock_provider",
+                "fetched_at": datetime.now(timezone.utc).isoformat(),
+                "city": city_slug,
+                "theatre_id": theatre_id_clean,
+                "request_url": f"mock://theatre-{theatre_id_clean}"
+            }
+            self._record_debug("theatre_movies", f"mock://theatre-{theatre_id_clean}", 200, 0, len(mock_data["now_showing_at_theatre"]), city_slug, "", False, True)
+            return {"data": mock_data, "metadata": meta}
+
+        # 1. Fetch movies actively screening at this specific theatre directly
+        cinema_url = f"https://in.bookmyshow.com/cinemas/{city_slug}/slug/{theatre_id_clean}"
+        logger.info(f"Fetching active screenings for theatre {theatre_id_clean} from {cinema_url}...")
+
+        js_cinema_screenings = """() => {
+            const movieLinks = Array.from(document.querySelectorAll('a[href*="/movies/"]'));
+            const results = [];
+            const seen = new Set();
+            
+            for (const a of movieLinks) {
+                const href = a.href;
+                const match = href.match(/\\/movies\\/[^\\/]+\\/([^\\/]+)\\/([A-Z0-9]+)/i);
+                if (match) {
+                    const id = match[2].trim();
+                    if (!seen.has(id)) {
+                        seen.add(id);
+                        const container = a.closest('li') || a.parentElement;
+                        const containerText = container ? container.innerText : a.innerText;
+                        const lines = containerText.split('\\n').map(l => l.trim()).filter(Boolean);
+                        
+                        // Clean title: strip censor certs (U), (UA), (UA16+), (A) etc.
+                        let title = (lines[0] || match[1]).replace(/\\((?:U|UA|UA\\d+\\+|A|S|PG|PG-13|R|G)\\)/gi, '').replace(/\\(.*?\\)/g, '').trim();
+                        if (!title) title = match[1].replace(/-/g, ' ').replace(/\\b\\w/g, l => l.toUpperCase());
+                        
+                        let langs = [];
+                        let fmts = [];
+                        for (const line of lines.slice(1)) {
+                            const parts = line.split(',').map(s => s.trim());
+                            for (const p of parts) {
+                                const pLow = p.toLowerCase();
+                                if (['tamil', 'telugu', 'hindi', 'english', 'kannada', 'malayalam', 'bengali', 'marathi', 'punjabi', 'gujarati'].includes(pLow)) {
+                                    const cap = p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
+                                    if (!langs.includes(cap)) langs.push(cap);
+                                }
+                                if (['2d', '3d', 'imax 2d', 'imax 3d', '4dx', '4dx 3d', 'ice', 'screenx', 'dolby atmos'].includes(pLow)) {
+                                    const fmtUpper = p.toUpperCase();
+                                    if (!fmts.includes(fmtUpper)) fmts.push(fmtUpper);
+                                }
+                            }
+                        }
+                        
+                        results.push({
+                            id: id,
+                            name: title,
+                            status: "now_showing",
+                            booking_open: true,
+                            languages: langs.length > 0 ? langs : ["Tamil"],
+                            formats: fmts.length > 0 ? fmts : ["2D"],
+                            url: href
+                        });
+                    }
+                }
+            }
+            return results;
+        }"""
+
+        now_showing_movies = []
+        try:
+            now_showing_movies = await session_manager.evaluate_in_page(cinema_url, js_cinema_screenings, wait_ms=2500)
+        except Exception as e:
+            logger.warning(f"Error fetching cinema screenings directly, falling back to city movies: {e}")
+            all_city_movies_fallback = await self.get_movies(city_slug)
+            now_showing_movies = [m for m in all_city_movies_fallback["data"] if m["status"] == "now_showing"]
+
+        # 2. Fetch all active movies in the city (e.g. explore/movies-{city})
+        all_city_movies = []
+        try:
+            city_movies_res = await self.get_movies(city_slug, force_refresh=force_refresh)
+            all_city_movies = city_movies_res.get("data", [])
+        except Exception as e:
+            logger.warning(f"Could not load city active movies for {city_slug}: {e}")
+
+        # 3. Fetch upcoming movies for the city (cached for 180s per city unless forced)
+        upcoming_movies = []
+        if not force_refresh and city_slug in self._cache_upcoming_movies:
+            up_ts, up_list = self._cache_upcoming_movies[city_slug]
+            if (now - up_ts) < 180:
+                upcoming_movies = up_list
+
+        if not upcoming_movies:
+            up_url = f"https://in.bookmyshow.com/explore/upcoming-movies-{city_slug}"
+            js_upcoming = """() => {
+                const anchors = Array.from(document.querySelectorAll('a[href*="/movies/"]'));
+                const results = [];
+                const seen = new Set();
+                for (const a of anchors) {
+                    const href = a.href;
+                    const match = href.match(/\\/movies\\/[^\\/]+\\/([^\\/]+)\\/([A-Z0-9]+)/i);
+                    if (match) {
+                        const id = match[2].trim();
+                        if (!seen.has(id)) {
+                            seen.add(id);
+                            const lines = a.innerText.split('\\n').map(l => l.trim()).filter(Boolean);
+                            const title = (lines[0] || match[1]).replace(/\\(.*?\\)/g, '').trim();
+                            results.push({
+                                id: id,
+                                name: title,
+                                status: "upcoming",
+                                languages: ["Any Language"],
+                                formats: ["Any Format"],
+                                booking_open: false,
+                                tag: "Booking not open yet",
+                                url: href
+                            });
+                        }
+                    }
+                }
+                return results;
+            }"""
+            try:
+                upcoming_movies = await session_manager.evaluate_in_page(up_url, js_upcoming, wait_ms=2000)
+                if upcoming_movies:
+                    self._cache_upcoming_movies[city_slug] = (now, upcoming_movies)
+            except Exception as e:
+                logger.warning(f"Could not load upcoming movies: {e}")
+
+        # Drop invalid items missing ID or name
+        valid_now = [m for m in now_showing_movies if m.get("id") and m.get("name")]
+        valid_city = [m for m in all_city_movies if m.get("id") and m.get("name")]
+        valid_up = [m for m in upcoming_movies if m.get("id") and m.get("name")]
+
+        # Deduplicate Now Showing movies by title so each movie appears EXACTLY ONCE
+        deduped_now: Dict[str, Dict[str, Any]] = {}
+        for m in valid_now:
+            title_clean = m["name"].strip()
+            title_key = title_clean.lower()
+            m_langs = m.get("languages") or []
+            m_fmts = m.get("formats") or []
+            
+            if title_key not in deduped_now:
+                fmt_by_lang: Dict[str, List[str]] = {}
+                ids_by_opt: Dict[str, str] = {}
+                for l in m_langs:
+                    fmt_by_lang[l] = [f for f in m_fmts]
+                    for f in m_fmts:
+                        ids_by_opt[f"{l}:{f}"] = m["id"]
+
+                deduped_now[title_key] = {
+                    "id": m["id"],
+                    "name": title_clean,
+                    "status": "now_showing",
+                    "booking_open": True,
+                    "event_ids": [m["id"]],
+                    "languages": [l for l in m_langs if l != "Any Language"],
+                    "formats": [f for f in m_fmts if f != "Any Format"],
+                    "formats_by_language": fmt_by_lang,
+                    "event_ids_by_option": ids_by_opt,
+                    "url": m.get("url")
+                }
+            else:
+                existing = deduped_now[title_key]
+                if m["id"] not in existing["event_ids"]:
+                    existing["event_ids"].append(m["id"])
+                
+                for l in m_langs:
+                    if l not in existing["languages"] and l != "Any Language":
+                        existing["languages"].append(l)
+                    if l not in existing["formats_by_language"]:
+                        existing["formats_by_language"][l] = []
+                    for f in m_fmts:
+                        if f not in existing["formats_by_language"][l] and f != "Any Format":
+                            existing["formats_by_language"][l].append(f)
+                        opt_key = f"{l}:{f}"
+                        if opt_key not in existing["event_ids_by_option"]:
+                            existing["event_ids_by_option"][opt_key] = m["id"]
+                
+                for f in m_fmts:
+                    if f not in existing["formats"] and f != "Any Format":
+                        existing["formats"].append(f)
+
+        # Deduplicate Upcoming movies by title:
+        # 1. City active movies whose advance booking has not yet opened at this theatre (e.g. O.M Operation Mole)
+        deduped_up: Dict[str, Dict[str, Any]] = {}
+        for m in valid_city:
+            title_clean = m["name"].strip()
+            title_key = title_clean.lower()
+            if title_key in deduped_now:
+                # Merge formats and languages into now-showing movie
+                existing = deduped_now[title_key]
+                for l in (m.get("languages") or []):
+                    if l not in existing["languages"] and l != "Any Language":
+                        existing["languages"].append(l)
+                for f in (m.get("formats") or []):
+                    if f not in existing["formats"] and f != "Any Format":
+                        existing["formats"].append(f)
+                continue
+
+            if title_key not in deduped_up:
+                c_langs = [l for l in (m.get("languages") or []) if l != "Any Language"] or ["Any Language"]
+                c_fmts = [f for f in (m.get("formats") or []) if f != "Any Format"] or ["Any Format"]
+                fmt_by_lang = {l: [f for f in c_fmts] for l in c_langs}
+                deduped_up[title_key] = {
+                    "id": m["id"],
+                    "name": title_clean,
+                    "status": "upcoming",
+                    "booking_open": False,
+                    "tag": "Booking not open yet at this theatre",
+                    "event_ids": [m["id"]],
+                    "languages": c_langs,
+                    "formats": c_fmts,
+                    "formats_by_language": fmt_by_lang,
+                    "event_ids_by_option": {f"{l}:{f}": m["id"] for l in c_langs for f in c_fmts},
+                    "url": m.get("url")
+                }
+
+        # 2. Upcoming coming-soon movies in this city
+        for m in valid_up:
+            title_clean = m["name"].strip()
+            title_key = title_clean.lower()
+            if title_key in deduped_now or title_key in deduped_up:
+                continue
+            deduped_up[title_key] = {
+                "id": m["id"],
+                "name": title_clean,
+                "status": "upcoming",
+                "booking_open": False,
+                "tag": "Booking not open yet",
+                "event_ids": [m["id"]],
+                "languages": m.get("languages", ["Any Language"]),
+                "formats": m.get("formats", ["Any Format"]),
+                "formats_by_language": {"Any Language": m.get("formats", ["Any Format"])},
+                "event_ids_by_option": {},
+                "url": m.get("url")
+            }
+
+        grouped = {
+            "now_showing_at_theatre": list(deduped_now.values()),
+            "upcoming_in_city": list(deduped_up.values())
+        }
+
+        region_code = await self.get_region_code(city_slug)
+        meta = {
+            "source": "bookmyshow_live",
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "city": city_slug,
+            "region_code": region_code,
+            "theatre_id": theatre_id_clean,
+            "request_url": cinema_url
+        }
+        self._cache_theatre_movies[cache_key] = (now, grouped, meta)
+        self._record_success()
+        self._record_debug("theatre_movies", cinema_url, 200, 0, len(grouped["now_showing_at_theatre"]) + len(grouped["upcoming_in_city"]), city_slug, region_code, False, False)
+        return {"data": grouped, "metadata": meta}
+
+    # 5. Movie Options (Languages and Formats)
+    async def get_movie_options(self, movie_id: str, city: str, theatre_id: Optional[str] = None) -> Dict[str, Any]:
+        city_slug = city.lower().strip()
+        movie_id_clean = movie_id.strip().upper()
+
+        if theatre_id:
+            grouped = await self.get_movies_for_theatre(city_slug, theatre_id)
+            for m in grouped["data"].get("now_showing_at_theatre", []):
+                all_ids = [m["id"].upper()] + [eid.upper() for eid in m.get("event_ids", [])]
+                if movie_id_clean in all_ids:
+                    raw_langs = [l for l in (m.get("languages") or []) if l != "Any Language"]
+                    langs = raw_langs + ["Any Language"] if raw_langs else ["Any Language"]
+                    raw_fmts = [f for f in (m.get("formats") or []) if f != "Any Format"]
+                    fmts = raw_fmts + ["Any Format"] if raw_fmts else ["Any Format"]
+                    return {
+                        "languages": langs,
+                        "formats": fmts,
+                        "formats_by_language": m.get("formats_by_language") or {l: fmts for l in langs},
+                        "event_ids_by_option": m.get("event_ids_by_option") or {}
+                    }
+            for m in grouped["data"].get("upcoming_in_city", []):
+                all_ids = [m["id"].upper()] + [eid.upper() for eid in m.get("event_ids", [])]
+                if movie_id_clean in all_ids:
+                    raw_langs = [l for l in (m.get("languages") or []) if l not in ("Any Language", "Not published yet")]
+                    langs = raw_langs + ["Any Language"] if raw_langs else ["Not published yet", "Any Language"]
+                    raw_fmts = [f for f in (m.get("formats") or []) if f not in ("Any Format", "Not published yet")]
+                    fmts = raw_fmts + ["Any Format"] if raw_fmts else ["Not published yet", "Any Format"]
+                    return {
+                        "languages": langs,
+                        "formats": fmts,
+                        "formats_by_language": m.get("formats_by_language") or {l: fmts for l in langs},
+                        "event_ids_by_option": m.get("event_ids_by_option") or {}
+                    }
+
+        all_movies = await self.get_movies(city_slug)
+        target = next((m for m in all_movies["data"] if m["id"].upper() == movie_id_clean or movie_id_clean in [eid.upper() for eid in m.get("event_ids", [])]), None)
+        if target:
+            raw_langs = [l for l in (target.get("languages") or []) if l != "Any Language"]
+            langs = raw_langs + ["Any Language"] if raw_langs else ["Any Language"]
+            raw_fmts = [f for f in (target.get("formats") or []) if f != "Any Format"]
+            fmts = raw_fmts + ["Any Format"] if raw_fmts else ["Any Format"]
+            return {
+                "languages": langs,
+                "formats": fmts,
+                "formats_by_language": target.get("formats_by_language") or {l: fmts for l in langs},
+                "event_ids_by_option": target.get("event_ids_by_option") or {}
+            }
+
+        return {
+            "languages": ["Not published yet", "Any Language"],
+            "formats": ["Not published yet", "Any Format"],
+            "formats_by_language": {},
+            "event_ids_by_option": {}
+        }
+
+    # 6. Selectable Dates
+    async def get_dates(self, city: str, theatre_id: Optional[str] = None, movie_id: Optional[str] = None) -> List[Dict[str, str]]:
+        dates = []
+        today = datetime.now()
+        for i in range(14):
+            day = today + timedelta(days=i)
+            dates.append({
+                "date": day.strftime("%Y-%m-%d"),
+                "label": day.strftime("%a, %d %b")
+            })
+        return dates
+        for i in range(14):
+            day = today + timedelta(days=i)
+            dates.append({
+                "date": day.strftime("%Y-%m-%d"),
+                "label": day.strftime("%a, %d %b")
+            })
+        return dates
+
+    # 7. Showtimes check
+    async def get_showtimes(
+        self,
+        city: str,
+        movie_id: str,
+        date: str,
+        theatre_id: Optional[str] = None,
+        movie_name: Optional[str] = None
+    ) -> Dict[str, Any]:
+        group_key = f"{city}:{movie_id}:{date}"
+
+        if settings.MOCK_BMS:
+            self._mock_poll_counts[group_key] = self._mock_poll_counts.get(group_key, 0) + 1
+            count = self._mock_poll_counts[group_key]
+            logger.info(f"[MOCK BMS] Checking showtimes for {group_key} (Poll #{count})")
+            if count == 1:
+                return {"booking_open": False, "theatres": []}
+            else:
+                return {
+                    "booking_open": True,
+                    "theatres": [
+                        {
+                            "id": "PVVC",
+                            "name": "PVR: Vega City, Bannerghatta Road",
+                            "area": "Bannerghatta Road",
+                            "shows": [
+                                {
+                                    "show_id": "SH1",
+                                    "time": "10:30 AM",
+                                    "language": "Telugu",
+                                    "format": "IMAX 2D",
+                                    "status": "AVAILABLE",
+                                    "booking_url": "https://in.bookmyshow.com/booktickets/PVVC/SH1",
+                                    "prices": ["Rs. 250", "Rs. 350"]
+                                },
+                                {
+                                    "show_id": "SH2",
+                                    "time": "02:15 PM",
+                                    "language": "Telugu",
+                                    "format": "IMAX 2D",
+                                    "status": "AVAILABLE",
+                                    "booking_url": "https://in.bookmyshow.com/booktickets/PVVC/SH2",
+                                    "prices": ["Rs. 250", "Rs. 350"]
+                                }
+                            ]
+                        },
+                        {
+                            "id": "PFSC",
+                            "name": "PVR: Alveal Fun Savvy Mall, Coimbatore",
+                            "area": "PN Pudur",
+                            "shows": [
+                                {
+                                    "show_id": "SH3",
+                                    "time": "10:30 AM",
+                                    "language": "Tamil",
+                                    "format": "2D",
+                                    "status": "AVAILABLE",
+                                    "booking_url": "https://in.bookmyshow.com/booktickets/PFSC/SH3",
+                                    "prices": ["Rs. 190", "Rs. 250"]
+                                }
+                            ]
+                        }
+                    ]
+                }
+
+        # Real Live BMS showtimes extraction
+        date_yyyymmdd = date.replace("-", "")
+        city_slug = city.lower().strip()
+        region_code = await self.get_region_code(city_slug)
+
+        # 1. If theatre_id is provided, query cinema buytickets page directly (comprehensive & exact)
+        if theatre_id:
+            try:
+                cinema_url = f"https://in.bookmyshow.com/cinemas/{city_slug}/slug/buytickets/{theatre_id.upper()}/{date_yyyymmdd}"
+                js_cinema = """() => {
+                    const targetDate = '__TARGET_DATE__';
+                    const currentUrl = window.location.href;
+                    const urlDateMatch = currentUrl.match(/\\/(\\d{8})(?:[/?#]|$)/);
+                    const pageDate = urlDateMatch ? urlDateMatch[1] : null;
+
+                    // If BookMyShow redirected to a different date (e.g. today's date), booking is NOT open for targetDate
+                    if (pageDate && pageDate !== targetDate) {
+                        return {
+                            redirected: true,
+                            page_date: pageDate,
+                            target_date: targetDate,
+                            cinema_name: "",
+                            movies: []
+                        };
+                    }
+
+                    const movieAnchors = Array.from(document.querySelectorAll('a[href*="/movies/"]'));
+                    const movies = [];
+                    const seen = new Set();
+                    
+                    for (const a of movieAnchors) {
+                        const href = a.href;
+                        const match = href.match(/\\/movies\\/[^\\/]+\\/([^\\/]+)\\/([A-Z0-9]+)/i);
+                        if (!match) continue;
+                        
+                        const eventId = match[2].trim().toUpperCase();
+                        
+                        let container = a;
+                        while (container && container.tagName !== 'LI' && container.parentElement !== document.body) {
+                            container = container.parentElement;
+                            if (container.innerText.match(/\\b\\d{1,2}:\\d{2}\\s*(?:AM|PM)\\b/i)) {
+                                break;
+                            }
+                        }
+                        if (!container) continue;
+                        
+                        const lines = container.innerText.split('\\n').map(l => l.trim()).filter(Boolean);
+                        let title = lines[0] || match[1];
+                        title = title.replace(/\\((?:U|UA|UA\\d+\\+|A|S|PG|PG-13|R|G)\\)/gi, '').replace(/\\(.*?\\)/g, '').trim();
+                        
+                        let lang = "";
+                        let fmt = "";
+                        for (const line of lines.slice(1, 4)) {
+                            const parts = line.split(',').map(p => p.trim());
+                            for (const p of parts) {
+                                const pLow = p.toLowerCase();
+                                if (['tamil', 'telugu', 'hindi', 'english', 'kannada', 'malayalam', 'bengali', 'marathi', 'punjabi', 'gujarati'].includes(pLow)) {
+                                    lang = p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
+                                }
+                                if (['2d', '3d', 'imax 2d', 'imax 3d', '4dx', '4dx 3d', 'ice', 'screenx', 'dolby atmos'].includes(pLow)) {
+                                    fmt = p.toUpperCase();
+                                }
+                            }
+                        }
+                        
+                        const key = eventId + ':' + lang + ':' + fmt;
+                        if (seen.has(key)) continue;
+                        seen.add(key);
+                        
+                        const times = container.innerText.match(/\\b\\d{1,2}:\\d{2}\\s*(?:AM|PM)\\b/gi) || [];
+                        
+                        movies.push({
+                            event_id: eventId,
+                            title: title,
+                            language: lang || "Tamil",
+                            format: fmt || "2D",
+                            times: times,
+                            href: href
+                        });
+                    }
+                    
+                    let cinemaName = "";
+                    const h1 = document.querySelector('h1');
+                    if (h1 && h1.innerText) {
+                        cinemaName = h1.innerText.trim();
+                    } else {
+                        const titleParts = document.title.split('|');
+                        cinemaName = titleParts[0].trim();
+                    }
+                    
+                    return { redirected: false, cinema_name: cinemaName, movies: movies };
+                }""".replace("__TARGET_DATE__", date_yyyymmdd)
+                raw_cinema = await session_manager.evaluate_in_page(cinema_url, js_cinema, wait_ms=2000)
+                
+                if raw_cinema.get("redirected"):
+                    logger.info(
+                        f"BookMyShow cinema page redirected from {date_yyyymmdd} to {raw_cinema.get('page_date')}. "
+                        f"Bookings for {date} at {theatre_id} are not yet open."
+                    )
+                    return {"booking_open": False, "theatres": []}
+
+                cinema_name = raw_cinema.get("cinema_name") or theatre_id
+                all_movies = raw_cinema.get("movies", [])
+                
+                shows_list = []
+                norm_target_name = re.sub(r"[^\w\s]", "", (movie_name or "").lower()).strip()
+                
+                for m in all_movies:
+                    m_id = m["event_id"]
+                    m_title = m["title"]
+                    norm_title = re.sub(r"[^\w\s]", "", m_title.lower()).strip()
+                    
+                    # Match by event_id or movie_name
+                    is_match = False
+                    if movie_id and m_id.upper() == movie_id.upper():
+                        is_match = True
+                    elif norm_target_name and (norm_target_name in norm_title or norm_title in norm_target_name):
+                        is_match = True
+                        
+                    if not is_match:
+                        continue
+                        
+                    for t in m["times"]:
+                        shows_list.append({
+                            "show_id": f"{theatre_id}-{m_id}-{t}",
+                            "time": t,
+                            "language": m["language"],
+                            "format": m["format"],
+                            "status": "AVAILABLE",
+                            "booking_url": m["href"],
+                            "movie_name": m_title,
+                            "movie_id": m_id
+                        })
+                
+                if shows_list:
+                    return {
+                        "booking_open": True,
+                        "theatres": [
+                            {
+                                "id": theatre_id.upper(),
+                                "name": cinema_name,
+                                "shows": shows_list
+                            }
+                        ]
+                    }
+            except Exception as e:
+                logger.warning(f"Cinema buytickets extraction failed for {theatre_id}: {e}")
+
+        # 2. Check movie buytickets page (shows across all theatres in city)
+        try:
+            movie_url = f"https://in.bookmyshow.com/movies/{region_code}/slug/buytickets/{movie_id}/{date_yyyymmdd}"
+            js_movie = """() => {
+                const targetDate = '__TARGET_DATE__';
+                const currentUrl = window.location.href;
+                const urlDateMatch = currentUrl.match(/\\/(\\d{8})(?:[/?#]|$)/);
+                const pageDate = urlDateMatch ? urlDateMatch[1] : null;
+
+                // If BookMyShow redirected to a different date (e.g. today's date), booking is NOT open for targetDate
+                if (pageDate && pageDate !== targetDate) {
+                    return {
+                        redirected: true,
+                        page_date: pageDate,
+                        target_date: targetDate,
+                        venues: []
+                    };
+                }
+
+                const buyticketLinks = Array.from(document.querySelectorAll('a[href*="/buytickets/"]'));
+                const venues = [];
+                const seenTheatres = new Set();
+                
+                for (const a of buyticketLinks) {
+                    const href = a.href;
+                    const m = href.match(/\\/buytickets\\/([A-Z0-9]{3,})\\b/i);
+                    if (m) {
+                        const tId = m[1].toUpperCase();
+                        if (seenTheatres.has(tId)) continue;
+                        seenTheatres.add(tId);
+                        
+                        let container = a;
+                        while (container && container.parentElement !== document.body) {
+                            if (container.parentElement && container.parentElement.classList.contains('ReactVirtualized__Grid__innerScrollContainer')) {
+                                break;
+                            }
+                            if (container.innerText.match(/\\b\\d{1,2}:\\d{2}\\s*(?:AM|PM)\\b/i)) {
+                                const parent = container.parentElement;
+                                if (parent && parent.innerText.match(/\\b\\d{1,2}:\\d{2}\\s*(?:AM|PM)\\b/i) && parent.querySelectorAll('a[href*="/buytickets/"]').length > 1) {
+                                    break;
+                                }
+                            }
+                            container = container.parentElement;
+                        }
+                        
+                        if (container) {
+                            const lines = container.innerText.split('\\n').map(l => l.trim()).filter(Boolean);
+                            const tName = lines[0] || a.innerText || tId;
+                            const times = container.innerText.match(/\\b\\d{1,2}:\\d{2}\\s*(?:AM|PM)\\b/gi) || [];
+                            
+                            venues.push({
+                                id: tId,
+                                name: tName,
+                                href: href,
+                                times: times
+                            });
+                        }
+                    }
+                }
+                return { redirected: false, venues: venues };
+            }""".replace("__TARGET_DATE__", date_yyyymmdd)
+            raw_movie = await session_manager.evaluate_in_page(movie_url, js_movie, wait_ms=2500)
+            if isinstance(raw_movie, dict) and raw_movie.get("redirected"):
+                logger.info(
+                    f"BookMyShow movie page redirected from {date_yyyymmdd} to {raw_movie.get('page_date')}. "
+                    f"Bookings for {date} for movie {movie_id} are not yet open."
+                )
+                return {"booking_open": False, "theatres": []}
+
+            venues = raw_movie.get("venues", []) if isinstance(raw_movie, dict) else (raw_movie if isinstance(raw_movie, list) else [])
+            if venues:
+                theatres_list = []
+                has_any_shows = False
+                for v in venues:
+                    t_shows = []
+                    for t in v.get("times", []):
+                        has_any_shows = True
+                        t_shows.append({
+                            "show_id": f"{v['id']}-{t}",
+                            "time": t,
+                            "language": "Tamil",
+                            "format": "2D",
+                            "status": "AVAILABLE",
+                            "booking_url": v.get("href", movie_url)
+                        })
+                    if t_shows:
+                        theatres_list.append({
+                            "id": v["id"],
+                            "name": v["name"],
+                            "shows": t_shows
+                        })
+                if has_any_shows:
+                    return {
+                        "booking_open": True,
+                        "theatres": theatres_list
+                    }
+        except Exception as e:
+            logger.warning(f"Movie buytickets extraction failed for {movie_id}: {e}")
+
+        return {"booking_open": False, "theatres": []}
+
+    async def close(self):
+        if self._client and not self._client.is_closed:
+            await self._client.aclose()
+            self._client = None
+
+
+bms_client = BMSClient()

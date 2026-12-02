@@ -1,0 +1,92 @@
+{
+  "bengaluru": [
+    { "id": "PVGB", "name": "PVR: Forum Mall, Koramangala", "area": "Koramangala", "city": "bengaluru" },
+    { "id": "PVVC", "name": "PVR: Vega City, Bannerghatta Road", "area": "Bannerghatta Road", "city": "bengaluru" },
+    { "id": "IMXW", "name": "PVR Superplex IMAX: Nexus Mall, Koramangala", "area": "Koramangala", "city": "bengaluru" },
+    { "id": "INXM", "name": "INOX: Garuda Mall, Magrath Road", "area": "Central Bengaluru", "city": "bengaluru" },
+    { "id": "CPFS", "name": "Cinepolis: Forum Shantiniketan, Whitefield", "area": "Whitefield", "city": "bengaluru" },
+    { "id": "PVOR", "name": "PVR: Orion Mall, Rajajinagar", "area": "Rajajinagar", "city": "bengaluru" },
+    { "id": "URVN", "name": "Urvashi Cinema 4K Laser: Lalbagh Road", "area": "Lalbagh", "city": "bengaluru" },
+    { "id": "PVPM", "name": "PVR: Phoenix Marketcity, Whitefield Road", "area": "Mahadevapura", "city": "bengaluru" },
+    { "id": "GOPL", "name": "Gopalan Cinemas: Arcade Mall, Mysore Road", "area": "RR Nagar", "city": "bengaluru" },
+    { "id": "INXJ", "name": "INOX: Central Mall, JP Nagar", "area": "JP Nagar", "city": "bengaluru" },
+    { "id": "PVNR", "name": "PVR: Nexus Shantiniketan, Whitefield", "area": "Whitefield", "city": "bengaluru" },
+    { "id": "CPET", "name": "Cinepolis: ETA Mall, Binnypet", "area": "Binnypet", "city": "bengaluru" }
+  ],
+  "mumbai": [
+    { "id": "PVPJ", "name": "PVR: Phoenix Marketcity, Kurla", "area": "Kurla", "city": "mumbai" },
+    { "id": "INNP", "name": "INOX: Nariman Point", "area": "South Mumbai", "city": "mumbai" },
+    { "id": "PVDJ", "name": "PVR: Dynamix Mall, Juhu", "area": "Juhu", "city": "mumbai" },
+    { "id": "CPVV", "name": "Cinepolis: Viviana Mall, Thane", "area": "Thane West", "city": "mumbai" },
+    { "id": "PVML", "name": "PVR ECX: Infiniti Mall, Malad", "area": "Malad West", "city": "mumbai" },
+    { "id": "CRIM", "name": "Carnival Cinemas IMAX: Wadala", "area": "Wadala", "city": "mumbai" },
+    { "id": "RGLC", "name": "Regal Cinema: Colaba", "area": "Colaba", "city": "mumbai" },
+    { "id": "PVPB", "name": "PVR: High Street Phoenix, Lower Parel", "area": "Lower Parel", "city": "mumbai" }
+  ],
+  "delhi": [
+    { "id": "PVDF", "name": "PVR Directors Cut: Ambience Mall, Vasant Kunj", "area": "Vasant Kunj", "city": "delhi" },
+    { "id": "PVCP", "name": "PVR Plaza: Connaught Place", "area": "Connaught Place", "city": "delhi" },
+    { "id": "INNP", "name": "INOX: Eros One, Jangpura", "area": "Jangpura", "city": "delhi" },
+    { "id": "CPDL", "name": "Cinepolis: DLF Place, Saket", "area": "Saket", "city": "delhi" },
+    { "id": "PVLG", "name": "PVR Superplex IMAX: Logix City Centre, Noida", "area": "Noida", "city": "delhi" },
+    { "id": "PVAM", "name": "PVR: Ambience Mall, Gurgaon", "area": "Gurgaon", "city": "delhi" }
+  ],
+  "national-capital-region-ncr": [
+    { "id": "PVDF", "name": "PVR Directors Cut: Ambience Mall, Vasant Kunj", "area": "Vasant Kunj", "city": "national-capital-region-ncr" },
+    { "id": "PVCP", "name": "PVR Plaza: Connaught Place", "area": "Connaught Place", "city": "national-capital-region-ncr" },
+    { "id": "INNP", "name": "INOX: Eros One, Jangpura", "area": "Jangpura", "city": "national-capital-region-ncr" },
+    { "id": "CPDL", "name": "Cinepolis: DLF Place, Saket", "area": "Saket", "city": "national-capital-region-ncr" },
+    { "id": "PVLG", "name": "PVR Superplex IMAX: Logix City Centre, Noida", "area": "Noida", "city": "national-capital-region-ncr" },
+    { "id": "PVAM", "name": "PVR: Ambience Mall, Gurgaon", "area": "Gurgaon", "city": "national-capital-region-ncr" }
+  ],
+  "ncr": [
+    { "id": "PVDF", "name": "PVR Directors Cut: Ambience Mall, Vasant Kunj", "area": "Vasant Kunj", "city": "ncr" },
+    { "id": "PVCP", "name": "PVR Plaza: Connaught Place", "area": "Connaught Place", "city": "ncr" },
+    { "id": "INNP", "name": "INOX: Eros One, Jangpura", "area": "Jangpura", "city": "ncr" },
+    { "id": "CPDL", "name": "Cinepolis: DLF Place, Saket", "area": "Saket", "city": "ncr" },
+    { "id": "PVLG", "name": "PVR Superplex IMAX: Logix City Centre, Noida", "area": "Noida", "city": "ncr" },
+    { "id": "PVAM", "name": "PVR: Ambience Mall, Gurgaon", "area": "Gurgaon", "city": "ncr" }
+  ],
+  "hyderabad": [
+    { "id": "PRSD", "name": "Prasads Multiplex: Large Screen, Necklace Road", "area": "Necklace Road", "city": "hyderabad" },
+    { "id": "PVNG", "name": "PVR: Next Galleria Mall, Panjagutta", "area": "Panjagutta", "city": "hyderabad" },
+    { "id": "AMBC", "name": "AMB Cinemas: Gachibowli", "area": "Gachibowli", "city": "hyderabad" },
+    { "id": "INXG", "name": "INOX: GVK One Mall, Banjara Hills", "area": "Banjara Hills", "city": "hyderabad" },
+    { "id": "CPCC", "name": "Cinepolis: CCPL Mall, Malkajgiri", "area": "Malkajgiri", "city": "hyderabad" },
+    { "id": "PVIN", "name": "PVR: Inorbit Mall, Madhapur", "area": "Madhapur", "city": "hyderabad" }
+  ],
+  "chennai": [
+    { "id": "SPIS", "name": "SPI Sathyam Cinemas: Royapettah", "area": "Royapettah", "city": "chennai" },
+    { "id": "PVGM", "name": "PVR: Grand Mall, Velachery", "area": "Velachery", "city": "chennai" },
+    { "id": "INXC", "name": "INOX: Chennai Citi Centre, Mylapore", "area": "Mylapore", "city": "chennai" },
+    { "id": "LUXE", "name": "Luxe Cinemas: Phoenix Marketcity, Velachery", "area": "Velachery", "city": "chennai" },
+    { "id": "PVVR", "name": "PVR: VR Chennai, Anna Nagar", "area": "Anna Nagar", "city": "chennai" }
+  ],
+  "pune": [
+    { "id": "PVPM", "name": "PVR: Phoenix Marketcity, Viman Nagar", "area": "Viman Nagar", "city": "pune" },
+    { "id": "INXB", "name": "INOX: Bund Garden Road", "area": "Bund Garden", "city": "pune" },
+    { "id": "CPPS", "name": "Cinepolis: Seasons Mall, Magarpatta", "area": "Magarpatta", "city": "pune" },
+    { "id": "PVPA", "name": "PVR: The Pavillion, Senapati Bapat Road", "area": "Shivajinagar", "city": "pune" }
+  ],
+  "kolkata": [
+    { "id": "INXQ", "name": "INOX: Quest Mall, Park Circus", "area": "Park Circus", "city": "kolkata" },
+    { "id": "PVMS", "name": "PVR: Mani Square Mall, EM Bypass", "area": "EM Bypass", "city": "kolkata" },
+    { "id": "CPAC", "name": "Cinepolis: Acropolis Mall, Kasba", "area": "Kasba", "city": "kolkata" },
+    { "id": "INXF", "name": "INOX: Forum Mall, Elgin Road", "area": "Elgin Road", "city": "kolkata" }
+  ],
+  "chandigarh": [
+    { "id": "PVEC", "name": "PVR: Elante Mall, Industrial Area", "area": "Industrial Area Phase 1", "city": "chandigarh" },
+    { "id": "CPCM", "name": "Cinepolis: Jagat Cinema, Sector 17", "area": "Sector 17", "city": "chandigarh" },
+    { "id": "PVCS", "name": "PVR: Centra Mall, Industrial Area", "area": "Industrial Area", "city": "chandigarh" }
+  ],
+  "ahmedabad": [
+    { "id": "PVAM", "name": "PVR: Acropolis Mall, Thaltej", "area": "Thaltej", "city": "ahmedabad" },
+    { "id": "CPAP", "name": "Cinepolis: Alpha One Mall, Vastrapur", "area": "Vastrapur", "city": "ahmedabad" },
+    { "id": "INXH", "name": "INOX: Himalaya Mall, Drive In Road", "area": "Drive In Road", "city": "ahmedabad" }
+  ],
+  "kochi": [
+    { "id": "PVLM", "name": "PVR: LuLu Mall, Edappally", "area": "Edappally", "city": "kochi" },
+    { "id": "CPCM", "name": "Cinepolis: Centre Square Mall, MG Road", "area": "MG Road", "city": "kochi" },
+    { "id": "PVFM", "name": "PVR: Forum Mall, Maradu", "area": "Maradu", "city": "kochi" }
+  ]
+}

@@ -1,0 +1,14 @@
+[
+  { "id": "PVGB", "name": "PVR: Forum Mall, Koramangala", "area": "Koramangala", "city": "bengaluru" },
+  { "id": "PVVC", "name": "PVR: Vega City, Bannerghatta Road", "area": "Bannerghatta Road", "city": "bengaluru" },
+  { "id": "IMXW", "name": "PVR Superplex IMAX: Nexus Mall, Koramangala", "area": "Koramangala", "city": "bengaluru" },
+  { "id": "INXM", "name": "INOX: Garuda Mall, Magrath Road", "area": "Central Bengaluru", "city": "bengaluru" },
+  { "id": "CPFS", "name": "Cinepolis: Forum Shantiniketan, Whitefield", "area": "Whitefield", "city": "bengaluru" },
+  { "id": "PVOR", "name": "PVR: Orion Mall, Rajajinagar", "area": "Rajajinagar", "city": "bengaluru" },
+  { "id": "URVN", "name": "Urvashi Cinema 4K Laser: Lalbagh Road", "area": "Lalbagh", "city": "bengaluru" },
+  { "id": "PVPM", "name": "PVR: Phoenix Marketcity, Whitefield Road", "area": "Mahadevapura", "city": "bengaluru" },
+  { "id": "GOPL", "name": "Gopalan Cinemas: Arcade Mall, Mysore Road", "area": "RR Nagar", "city": "bengaluru" },
+  { "id": "INXJ", "name": "INOX: Central Mall, JP Nagar", "area": "JP Nagar", "city": "bengaluru" },
+  { "id": "PVNR", "name": "PVR: Nexus Shantiniketan, Whitefield", "area": "Whitefield", "city": "bengaluru" },
+  { "id": "CPET", "name": "Cinepolis: ETA Mall, Binnypet", "area": "Binnypet", "city": "bengaluru" }
+]

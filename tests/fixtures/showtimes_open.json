@@ -1,0 +1,59 @@
+{
+  "movie_id": "ET00521157",
+  "movie_name": "DNK",
+  "city": "bengaluru",
+  "date": "2026-11-20",
+  "booking_open": true,
+  "theatres": [
+    {
+      "id": "PVVC",
+      "name": "PVR: Vega City, Bannerghatta Road",
+      "area": "Bannerghatta Road",
+      "shows": [
+        {
+          "show_id": "SH001",
+          "time": "10:30 AM",
+          "language": "Telugu",
+          "format": "2D",
+          "status": "AVAILABLE",
+          "booking_url": "https://in.bookmyshow.com/booktickets/PVVC/SH001",
+          "prices": ["Rs. 250", "Rs. 350"]
+        },
+        {
+          "show_id": "SH002",
+          "time": "01:45 PM",
+          "language": "Telugu",
+          "format": "IMAX 2D",
+          "status": "AVAILABLE",
+          "booking_url": "https://in.bookmyshow.com/booktickets/PVVC/SH002",
+          "prices": ["Rs. 450", "Rs. 600"]
+        },
+        {
+          "show_id": "SH003",
+          "time": "07:15 PM",
+          "language": "Telugu",
+          "format": "IMAX 2D",
+          "status": "FAST_FILLING",
+          "booking_url": "https://in.bookmyshow.com/booktickets/PVVC/SH003",
+          "prices": ["Rs. 450", "Rs. 600"]
+        }
+      ]
+    },
+    {
+      "id": "PVGB",
+      "name": "PVR: Forum Mall, Koramangala",
+      "area": "Koramangala",
+      "shows": [
+        {
+          "show_id": "SH004",
+          "time": "04:30 PM",
+          "language": "Telugu",
+          "format": "2D",
+          "status": "AVAILABLE",
+          "booking_url": "https://in.bookmyshow.com/booktickets/PVGB/SH004",
+          "prices": ["Rs. 220", "Rs. 320"]
+        }
+      ]
+    }
+  ]
+}

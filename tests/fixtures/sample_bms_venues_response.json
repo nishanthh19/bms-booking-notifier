@@ -1,0 +1,33 @@
+{
+  "BookMyShow": {
+    "arrVenues": [
+      {
+        "VenueCode": "PVVC",
+        "VenueName": "PVR: Vega City, Bannerghatta Road",
+        "SubRegionCode": "BANG",
+        "SubRegionName": "Bannerghatta Road",
+        "ShowTimes": [
+          { "ShowTime": "10:30 AM", "Format": "2D", "Language": "Telugu", "Availability": "AVAILABLE" }
+        ]
+      },
+      {
+        "VenueCode": "IMXW",
+        "VenueName": "PVR Superplex IMAX: Nexus Mall, Koramangala",
+        "SubRegionCode": "BANG",
+        "SubRegionName": "Koramangala",
+        "ShowTimes": [
+          { "ShowTime": "02:15 PM", "Format": "IMAX 2D", "Language": "English", "Availability": "FAST_FILLING" }
+        ]
+      },
+      {
+        "VenueCode": "INXM",
+        "VenueName": "INOX: Garuda Mall, Magrath Road",
+        "SubRegionCode": "BANG",
+        "SubRegionName": "Central Bengaluru",
+        "ShowTimes": [
+          { "ShowTime": "06:45 PM", "Format": "2D", "Language": "Hindi", "Availability": "AVAILABLE" }
+        ]
+      }
+    ]
+  }
+}

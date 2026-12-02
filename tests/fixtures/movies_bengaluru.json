@@ -1,0 +1,3283 @@
+{
+  "scrollId": "b938f767-1ee2-404c-9f77-b17c8da30fda",
+  "pageId": "1",
+  "filterRoute": "/movies-bengaluru",
+  "meta": {
+    "analytics": {
+      "schema_version": "3.0",
+      "screen_name": "movies_listing",
+      "event": "gtm_allpages",
+      "event_name": "movies_listing_viewed",
+      "event_type": "screen_view",
+      "category": "movies",
+      "product": "movies",
+      "filtervalues": "categories=movies",
+      "is_tvod": "no"
+    },
+    "scrollExpiry": 1500,
+    "ldSchema": {
+      "itemListSchema": {
+        "@context": "http://schema.org",
+        "@type": "ItemList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "image": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00521157-nhckrkenza-portrait.jpg",
+            "position": 1,
+            "url": "https://in.bookmyshow.com/movies/bengaluru/dnk/ET00521157",
+            "name": "DNK"
+          },
+          {
+            "@type": "ListItem",
+            "image": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00513613-ncfcrlteum-portrait.jpg",
+            "position": 2,
+            "url": "https://in.bookmyshow.com/movies/bengaluru/bouma/ET00513613",
+            "name": "Bouma"
+          },
+          {
+            "@type": "ListItem",
+            "image": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00518333-dehyqgusdp-portrait.jpg",
+            "position": 3,
+            "url": "https://in.bookmyshow.com/movies/bengaluru/ghost-soldier/ET00518333",
+            "name": "Ghost Soldier"
+          },
+          {
+            "@type": "ListItem",
+            "image": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00524873-atjzslrqzk-portrait.jpg",
+            "position": 4,
+            "url": "https://in.bookmyshow.com/movies/bengaluru/lambodhara-20/ET00524873",
+            "name": "Lambodhara 2.0"
+          },
+          {
+            "@type": "ListItem",
+            "image": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00514068-sebugtxnzj-portrait.jpg",
+            "position": 5,
+            "url": "https://in.bookmyshow.com/movies/bengaluru/itllu-arjuna/ET00514068",
+            "name": "Itllu Arjuna"
+          },
+          {
+            "@type": "ListItem",
+            "image": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00516584-gwlwpdcaus-portrait.jpg",
+            "position": 6,
+            "url": "https://in.bookmyshow.com/movies/bengaluru/wildwood/ET00516584",
+            "name": "Wildwood"
+          },
+          {
+            "@type": "ListItem",
+            "image": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00508520-wzgbxexwvl-portrait.jpg",
+            "position": 7,
+            "url": "https://in.bookmyshow.com/movies/bengaluru/i-play-rocky/ET00508520",
+            "name": "I Play Rocky"
+          },
+          {
+            "@type": "ListItem",
+            "image": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00524561-ktnpqpkgqp-portrait.jpg",
+            "position": 8,
+            "url": "https://in.bookmyshow.com/movies/bengaluru/nee-nange-allava/ET00524561",
+            "name": "Nee Nange Allava"
+          },
+          {
+            "@type": "ListItem",
+            "image": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00525702-myeuqlgbcq-portrait.jpg",
+            "position": 9,
+            "url": "https://in.bookmyshow.com/movies/bengaluru/john-doe/ET00525702",
+            "name": "John Doe"
+          },
+          {
+            "@type": "ListItem",
+            "image": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC/et00525385-jxtccatmlz-portrait.jpg",
+            "position": 10,
+            "url": "https://in.bookmyshow.com/movies/bengaluru/rashi/ET00525385",
+            "name": "Rashi"
+          }
+        ]
+      },
+      "eventsSchema": [],
+      "moviesSchema": [],
+      "breadcrumbSchema": {
+        "@context": "http://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "item": {
+              "@id": "/explore/home/{RegionSlug}",
+              "name": "Home"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "@id": "/explore/movies{HyphenPrefixRegionSlug}",
+              "name": "Movies"
+            }
+          }
+        ]
+      }
+    },
+    "experiments": {}
+  },
+  "header": {
+    "title": "Movies in Bengaluru",
+    "widget": {
+      "type": "advertisement",
+      "styleId": "-4181847489975305789",
+      "adtechId": "AD_MOVIE_LISTING_CAROUSEL"
+    },
+    "expandedRatio": 0.0,
+    "collapsedHeight": 0,
+    "expandedHeaderHeight": 0,
+    "showExpandedHeader": false,
+    "actions": [
+      {
+        "iconUrl": "https://assets-in.bmscdn.com/discovery-catalog/icons/tr:w-72,h-72/search-202310260243.png",
+        "ctaUrl": "https://in.bookmyshow.com/search?cat=MT",
+        "title": "search",
+        "analytics": {
+          "schema_version": "3.0",
+          "screen_name": "movies_listing",
+          "event_name": "search_clicked",
+          "event_type": "click",
+          "product": "search",
+          "filtervalues": "categories=movies",
+          "label": "SEARCH",
+          "is_tvod": "",
+          "metadata": ""
+        }
+      }
+    ],
+    "translucent": true,
+    "backgroundPosition": ""
+  },
+  "actions": {
+    "browseVenues": {
+      "iconUrl": "https://assets-in.bmscdn.com/discovery-catalog/icons/tr:w-48,h-48/location-pin-202007060447.png",
+      "label": "Browse by Cinemas",
+      "backgroundColor": "#DC3558",
+      "textColor": "#FFFFFF",
+      "ctaUrl": "https://in.bookmyshow.com/bengaluru/cinemas",
+      "analytics": {
+        "schema_version": "3.0",
+        "screen_name": "movies_listing",
+        "event": "gtm_std_event",
+        "event_name": "venues_clicked",
+        "event_type": "click",
+        "event_action": "",
+        "category": "movies",
+        "product": "movies",
+        "filtervalues": "categories=movies",
+        "is_tvod": "",
+        "metadata": ""
+      }
+    },
+    "filters": {
+      "iconUrl": "https://assets-in.bmscdn.com/discovery-catalog/icons/tr:w-48,h-48/filter-white-202007011722.png",
+      "backgroundColor": "#DC3558",
+      "indicatorColor": "#FFFFFF",
+      "analytics": {
+        "schema_version": "3.0",
+        "screen_name": "movies_listing",
+        "event": "gtm_std_event",
+        "event_name": "movie_filter_applied",
+        "event_type": "click",
+        "event_action": "filter_icon",
+        "category": "movies",
+        "product": "movies",
+        "filtervalues": "categories=movies",
+        "type": "filter",
+        "is_tvod": "",
+        "metadata": ""
+      }
+    },
+    "search": {
+      "iconUrl": "https://assets-in.bmscdn.com/discovery-catalog/icons/tr:w-72,h-72/search-202007060430.png",
+      "ctaUrl": "https://in.bookmyshow.com/search?cat=MT"
+    }
+  },
+  "styles": [
+    {
+      "id": "5930461786190449814",
+      "padding": "16,0,32,0",
+      "type": "widget",
+      "headerContainer": {
+        "padding": "0,0,0,0",
+        "margin": "0,0,8,0"
+      },
+      "cardsContainer": {
+        "padding": "0,0,0,0"
+      },
+      "shimmer": false,
+      "imageVerticalAlignment": "bottom",
+      "indicatorProperties": {
+        "colors": {
+          "active": "",
+          "inactive": ""
+        }
+      }
+    },
+    {
+      "id": "-6486024144083659972",
+      "padding": "0,0,0,0",
+      "type": "card",
+      "imageContainer": {
+        "aspectRatio": 12.0,
+        "shimmer": false,
+        "border": {
+          "cornerRadius": "5,5,5,5",
+          "opacity": 1.0,
+          "width": 0.0
+        }
+      },
+      "shimmer": false,
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "widget-listings-movies",
+      "padding": "24,0,24,0",
+      "type": "widget",
+      "cardsContainer": {
+        "padding": "0,0,0,0"
+      },
+      "shimmer": false,
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "widget-title-01",
+      "type": "text",
+      "font": "subtitle-regular",
+      "fontColor": "#222222",
+      "lineMargin": "4,0,0,0",
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "widget-scroll-cta-01",
+      "type": "text",
+      "font": "body-regular",
+      "fontColor": "#0378FF",
+      "lineMargin": "0,0,0,0",
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "listings-movie-card-style",
+      "type": "card",
+      "imageContainer": {
+        "aspectRatio": 0.5882352941,
+        "margin": "0,0,16,0",
+        "shimmer": false,
+        "border": {
+          "cornerRadius": "12,12,12,12",
+          "opacity": 1.0,
+          "width": 0.0
+        }
+      },
+      "textContainer": {
+        "padding": "8,0,0,0",
+        "elevation": 1
+      },
+      "shimmer": false,
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "card-title-01",
+      "type": "text",
+      "font": "subtitle-large",
+      "fontColor": "#000000",
+      "lineMargin": "0,0,4,0",
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "card-muted-text-01",
+      "type": "text",
+      "font": "body-regular",
+      "fontColor": "#666666",
+      "lineMargin": "0,0,4,0",
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "card-venue-muted-text-01",
+      "type": "text",
+      "font": "body-large",
+      "fontColor": "#333333",
+      "lineMargin": "0,0,4,0",
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "header-title-01",
+      "type": "text",
+      "font": "title",
+      "fontColor": "#222222",
+      "lineMargin": "8,4,0,16",
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "header-subtitle-01",
+      "type": "text",
+      "font": "tiny-medium",
+      "fontColor": "#DC354B",
+      "lineMargin": "0,0,0,16",
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "listing-header-title-01",
+      "type": "text",
+      "font": "subtitle-regular",
+      "fontColor": "#222222",
+      "lineMargin": "0,0,0,16",
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "listing-header-subtitle-01",
+      "type": "text",
+      "font": "body-small",
+      "fontColor": "#666666",
+      "lineMargin": "0,0,0,16",
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "vcp-header-title-01",
+      "type": "text",
+      "font": "subtitle-large",
+      "fontColor": "#222222",
+      "lineMargin": "4,4,4,0",
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "tooltip-style",
+      "padding": "12,12,12,12",
+      "margin": "0,16,0,16",
+      "type": "tooltip",
+      "background": {
+        "color": "#3E6EEA",
+        "opacity": 1.0
+      },
+      "font": "extra-tiny-medium",
+      "fontColor": "#ffffff",
+      "border": {
+        "cornerRadius": "24,24,24,24"
+      },
+      "shimmer": false,
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "tooltip-style-ios",
+      "padding": "12,12,12,12",
+      "margin": "0,0,0,0",
+      "type": "tooltip",
+      "background": {
+        "color": "#3E6EEA",
+        "opacity": 1.0
+      },
+      "font": "extra-tiny-medium",
+      "fontColor": "#ffffff",
+      "border": {
+        "cornerRadius": "16,16,16,16"
+      },
+      "shimmer": false,
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "action-style-search",
+      "type": "action",
+      "height": 24.0,
+      "imageContainer": {
+        "padding": "0,0,0,0",
+        "margin": "0,16,0,0",
+        "shimmer": false
+      },
+      "shimmer": false,
+      "horizontalAlignment": "center",
+      "imageVerticalAlignment": "bottom",
+      "width": 24.0
+    },
+    {
+      "id": "action-style-notification",
+      "type": "action",
+      "height": 24.0,
+      "imageContainer": {
+        "padding": "4,4,4,4",
+        "margin": "0,16,0,0",
+        "shimmer": false
+      },
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom",
+      "width": 24.0
+    },
+    {
+      "id": "action-style-bmsclub",
+      "type": "action",
+      "height": 36.0,
+      "imageContainer": {
+        "padding": "0,0,0,0",
+        "margin": "0,0,0,0",
+        "shimmer": false
+      },
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom",
+      "width": 48.0
+    },
+    {
+      "id": "action-style-indicator",
+      "type": "action",
+      "background": {
+        "color": "#ffffff"
+      },
+      "height": 0.0,
+      "imageContainer": {
+        "shimmer": false
+      },
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom",
+      "width": 0.0
+    },
+    {
+      "id": "filter-styleid",
+      "type": "action",
+      "background": {
+        "color": "#DC3558"
+      },
+      "height": 0.0,
+      "imageContainer": {
+        "shimmer": false
+      },
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom",
+      "width": 0.0
+    },
+    {
+      "id": "browse-by-venues-text-styleid",
+      "type": "text",
+      "font": "body-regular",
+      "fontColor": "#ffffff",
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "browse-by-venues-styleid",
+      "type": "action",
+      "background": {
+        "color": "#DC3558"
+      },
+      "height": 0.0,
+      "imageContainer": {
+        "shimmer": false
+      },
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom",
+      "width": 0.0
+    },
+    {
+      "id": "badge-style-notification",
+      "type": "action",
+      "background": {
+        "color": "#DC3558"
+      },
+      "height": 0.0,
+      "font": "body-small",
+      "imageContainer": {
+        "shimmer": false
+      },
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom",
+      "width": 0.0
+    },
+    {
+      "id": "badge-text-style-notification",
+      "padding": "0,2,0,2",
+      "type": "action",
+      "height": 0.0,
+      "font": "overline",
+      "fontColor": "#ffffff",
+      "imageContainer": {
+        "shimmer": false
+      },
+      "shimmer": false,
+      "horizontalAlignment": "center",
+      "imageVerticalAlignment": "bottom",
+      "width": 0.0
+    },
+    {
+      "id": "action-style-qr",
+      "type": "action",
+      "height": 24.0,
+      "imageContainer": {
+        "padding": "0,0,0,0",
+        "margin": "0,16,0,0",
+        "shimmer": false
+      },
+      "shimmer": false,
+      "horizontalAlignment": "left",
+      "imageVerticalAlignment": "bottom",
+      "width": 24.0
+    },
+    {
+      "id": "-4181847489975305789",
+      "aspectRatio": 3.9,
+      "padding": "0,0,0,0",
+      "type": "widget",
+      "shimmer": false,
+      "imageVerticalAlignment": "bottom",
+      "indicatorProperties": {
+        "colors": {
+          "active": "",
+          "inactive": ""
+        }
+      }
+    },
+    {
+      "id": "-6865563212781675764",
+      "type": "card",
+      "shimmer": false,
+      "imageVerticalAlignment": "bottom"
+    },
+    {
+      "id": "li-for-le-title-image",
+      "type": "image",
+      "height": 24.0,
+      "shimmer": false,
+      "imageVerticalAlignment": "bottom",
+      "width": 24.0
+    }
+  ],
+  "listings": [
+    {
+      "id": "COMING_SOON_WEB",
+      "type": "flexbox",
+      "isSticky": false,
+      "styleId": "5930461786190449814",
+      "itemsPerRow": 1,
+      "horizontalSpacing": 32,
+      "verticalSpacing": 8,
+      "matchMaxCardHeight": true,
+      "cards": [
+        {
+          "id": "9b1488c8-4c8d-481e-93d4-5f9233b1cf40",
+          "type": "vertical",
+          "styleId": "-6486024144083659972",
+          "ctaUrl": "https://in.bookmyshow.com/explore/upcoming-movies-bengaluru?referrerBase=movies",
+          "text": [],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/collections/tr:w-1440,h-120/coming-soon-web-collection-202012090733.png",
+            "altText": "Coming Soon"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "coming_soon_web_coming-soon",
+            "in_widget_position": 1,
+            "schema_version": "3.0",
+            "widget_id": "COMING_SOON_WEB",
+            "widget_title": "COMING_SOON_WEB",
+            "display_position": 1,
+            "title": "Coming Soon",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "region_code": "BANG",
+            "category": "movies",
+            "tags": "",
+            "genre": "",
+            "language": "",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "cardDivisions": []
+        }
+      ],
+      "analytics": {
+        "id": "coming_soon_web",
+        "schema_version": "3.0",
+        "is_tvod": "",
+        "metadata": ""
+      },
+      "impressionAnalytics": {
+        "schema_version": "3.0",
+        "widget_id": "COMING_SOON_WEB",
+        "widget_title": "COMING_SOON_WEB",
+        "display_position": 1,
+        "screen_name": "movies_listing",
+        "event": "gtm_allpages",
+        "event_name": "widget_viewed",
+        "event_type": "impression",
+        "category": "",
+        "product": "movies",
+        "filtervalues": "categories=movies",
+        "is_tvod": "",
+        "metadata": ""
+      },
+      "showIndicators": false,
+      "childWidgets": []
+    },
+    {
+      "id": "listing-desktop-1",
+      "type": "flexbox",
+      "isSticky": false,
+      "styleId": "widget-listings-movies",
+      "alignItems": "left",
+      "itemsPerRow": 4,
+      "horizontalSpacing": 32,
+      "verticalSpacing": 32,
+      "matchMaxCardHeight": false,
+      "cards": [
+        {
+          "id": "EG00518431",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/dnk/ET00521157",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "DNK"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Telugu"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OC44LzEwICA1LjVLKyBWb3Rlcw%3D%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00521157-nhckrkenza-portrait.jpg",
+            "altText": "DNK"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-1_eg00518431_et00521157",
+            "in_widget_position": 1,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-1",
+            "widget_title": "LISTING-DESKTOP-1",
+            "display_position": 2,
+            "title": "DNK",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00521157",
+            "event_group": "EG00518431",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "comedy|crime",
+            "language": "telugu",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "DNK",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00510464",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/bouma/ET00513613",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Bouma"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "A"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Malayalam"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OC40LzEwICA2LjlLKyBWb3Rlcw%3D%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00513613-ncfcrlteum-portrait.jpg",
+            "altText": "Bouma"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-1_eg00510464_et00513613",
+            "in_widget_position": 2,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-1",
+            "widget_title": "LISTING-DESKTOP-1",
+            "display_position": 2,
+            "title": "Bouma",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00513613",
+            "event_group": "EG00510464",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "mystery|thriller",
+            "language": "malayalam",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Bouma",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00515317",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/ghost-soldier/ET00518333",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Ghost Soldier"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "English"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OC4xLzEwICAzMDArIFZvdGVz,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00518333-dehyqgusdp-portrait.jpg",
+            "altText": "Ghost Soldier"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-1_eg00515317_et00518333",
+            "in_widget_position": 3,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-1",
+            "widget_title": "LISTING-DESKTOP-1",
+            "display_position": 2,
+            "title": "Ghost Soldier",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00518333",
+            "event_group": "EG00515317",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "action|thriller",
+            "language": "english",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Ghost Soldier",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00522497",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/lambodhara-20/ET00524873",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Lambodhara 2.0"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA13+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Kannada, Hindi"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS41LzEwICA3NzArIFZvdGVz,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00524873-atjzslrqzk-portrait.jpg",
+            "altText": "Lambodhara 2.0"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-1_eg00522497_et00524873",
+            "in_widget_position": 4,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-1",
+            "widget_title": "LISTING-DESKTOP-1",
+            "display_position": 2,
+            "title": "Lambodhara 2.0",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00524873",
+            "event_group": "EG00522497",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "sci-fi|thriller",
+            "language": "kannada",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Lambodhara 2.0",
+          "cardDivisions": []
+        }
+      ]
+    },
+    {
+      "id": "listing-desktop-2",
+      "type": "flexbox",
+      "isSticky": false,
+      "styleId": "widget-listings-movies",
+      "alignItems": "left",
+      "itemsPerRow": 4,
+      "horizontalSpacing": 32,
+      "verticalSpacing": 32,
+      "matchMaxCardHeight": false,
+      "cards": [
+        {
+          "id": "EG00510914",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/itllu-arjuna/ET00514068",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Itllu Arjuna"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Telugu"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS4xLzEwICA0LjZLKyBWb3Rlcw%3D%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00514068-sebugtxnzj-portrait.jpg",
+            "altText": "Itllu Arjuna"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-2_eg00510914_et00514068",
+            "in_widget_position": 1,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-2",
+            "widget_title": "LISTING-DESKTOP-2",
+            "display_position": 3,
+            "title": "Itllu Arjuna",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00514068",
+            "event_group": "EG00510914",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "action|drama|romantic",
+            "language": "telugu",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Itllu Arjuna",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00513427",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/wildwood/ET00516584",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Wildwood"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA13+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "English"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS4zLzEwICA2ODArIFZvdGVz,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00516584-gwlwpdcaus-portrait.jpg",
+            "altText": "Wildwood"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-2_eg00513427_et00516584",
+            "in_widget_position": 2,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-2",
+            "widget_title": "LISTING-DESKTOP-2",
+            "display_position": 3,
+            "title": "Wildwood",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00516584",
+            "event_group": "EG00513427",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "adventure|animation|fantasy",
+            "language": "english",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Wildwood",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00505431",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/i-play-rocky/ET00508520",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "I Play Rocky"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "A"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "English"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS4yLzEwICA3NzArIFZvdGVz,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00508520-wzgbxexwvl-portrait.jpg",
+            "altText": "I Play Rocky"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-2_eg00505431_et00508520",
+            "in_widget_position": 3,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-2",
+            "widget_title": "LISTING-DESKTOP-2",
+            "display_position": 3,
+            "title": "I Play Rocky",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00508520",
+            "event_group": "EG00505431",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "biography|drama",
+            "language": "english",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "I Play Rocky",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00522140",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/nee-nange-allava/ET00524561",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Nee Nange Allava"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Kannada"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-MTAvMTAgIDIzMCsgVm90ZXM%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00524561-ktnpqpkgqp-portrait.jpg",
+            "altText": "Nee Nange Allava"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-2_eg00522140_et00524561",
+            "in_widget_position": 4,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-2",
+            "widget_title": "LISTING-DESKTOP-2",
+            "display_position": 3,
+            "title": "Nee Nange Allava",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00524561",
+            "event_group": "EG00522140",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "drama|romantic",
+            "language": "kannada",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Nee Nange Allava",
+          "cardDivisions": []
+        }
+      ]
+    },
+    {
+      "id": "listing-desktop-3",
+      "type": "flexbox",
+      "isSticky": false,
+      "styleId": "widget-listings-movies",
+      "alignItems": "left",
+      "itemsPerRow": 4,
+      "horizontalSpacing": 32,
+      "verticalSpacing": 32,
+      "matchMaxCardHeight": false,
+      "cards": [
+        {
+          "id": "EG00523429",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/john-doe/ET00525702",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "John Doe"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Tamil"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS8xMCAgMS43SysgVm90ZXM%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00525702-myeuqlgbcq-portrait.jpg",
+            "altText": "John Doe"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-3_eg00523429_et00525702",
+            "in_widget_position": 1,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-3",
+            "widget_title": "LISTING-DESKTOP-3",
+            "display_position": 4,
+            "title": "John Doe",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00525702",
+            "event_group": "EG00523429",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "crime|psychological|thriller",
+            "language": "tamil",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "John Doe",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00523059",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/rashi/ET00525385",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Rashi"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Kannada"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS45LzEwICAxNTArIFZvdGVz,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00525385-jxtccatmlz-portrait.jpg",
+            "altText": "Rashi"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-3_eg00523059_et00525385",
+            "in_widget_position": 2,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-3",
+            "widget_title": "LISTING-DESKTOP-3",
+            "display_position": 4,
+            "title": "Rashi",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00525385",
+            "event_group": "EG00523059",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "drama|romantic",
+            "language": "kannada",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Rashi",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00473695",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/goat/ET00476213",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "G.O.A.T"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Telugu"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS41LzEwICAxLjNLKyBWb3Rlcw%3D%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00476213-juvgmmjkda-portrait.jpg",
+            "altText": "G.O.A.T"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-3_eg00473695_et00476213",
+            "in_widget_position": 3,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-3",
+            "widget_title": "LISTING-DESKTOP-3",
+            "display_position": 4,
+            "title": "G.O.A.T",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00476213",
+            "event_group": "EG00473695",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "action|comedy|drama",
+            "language": "telugu",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "G.O.A.T",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00523374",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/melcow-pondicherry/ET00525663",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Melcow Pondicherry"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Malayalam"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OC40LzEwICA4MzArIFZvdGVz,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00525663-atmhfszmyb-portrait.jpg",
+            "altText": "Melcow Pondicherry"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-3_eg00523374_et00525663",
+            "in_widget_position": 4,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-3",
+            "widget_title": "LISTING-DESKTOP-3",
+            "display_position": 4,
+            "title": "Melcow Pondicherry",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00525663",
+            "event_group": "EG00523374",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "adventure|comedy|thriller",
+            "language": "malayalam",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Melcow Pondicherry",
+          "cardDivisions": []
+        }
+      ]
+    },
+    {
+      "id": "listing-desktop-4",
+      "type": "flexbox",
+      "isSticky": false,
+      "styleId": "widget-listings-movies",
+      "alignItems": "left",
+      "itemsPerRow": 4,
+      "horizontalSpacing": 32,
+      "verticalSpacing": 32,
+      "matchMaxCardHeight": false,
+      "cards": [
+        {
+          "id": "EG00496101",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/janarinda-nanu-mele-bande/ET00498899",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Janarinda Nanu Mele Bande"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA13+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Kannada"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-Ny4xLzEwICBFYXJseSBSYXRpbmdz,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00498899-svmtwpchsf-portrait.jpg",
+            "altText": "Janarinda Nanu Mele Bande"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-4_eg00496101_et00498899",
+            "in_widget_position": 1,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-4",
+            "widget_title": "LISTING-DESKTOP-4",
+            "display_position": 5,
+            "title": "Janarinda Nanu Mele Bande",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00498899",
+            "event_group": "EG00496101",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "drama|musical",
+            "language": "kannada",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Janarinda Nanu Mele Bande",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00519254",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/aadi-anant/ET00521921",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Aadi Anant"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA13+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Marathi"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS4zLzEwICA3OTArIFZvdGVz,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00521921-fxsewyxgqp-portrait.jpg",
+            "altText": "Aadi Anant"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-4_eg00519254_et00521921",
+            "in_widget_position": 2,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-4",
+            "widget_title": "LISTING-DESKTOP-4",
+            "display_position": 5,
+            "title": "Aadi Anant",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00521921",
+            "event_group": "EG00519254",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "drama|family",
+            "language": "marathi",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Aadi Anant",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00049337",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/titanic/ET00069291",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Titanic"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "U"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Tamil"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OC4yLzEwICA1NSsgVm90ZXM%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00069291-bbwnkcfcjj-portrait.jpg",
+            "altText": "Titanic"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-4_eg00049337_et00069291",
+            "in_widget_position": 3,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-4",
+            "widget_title": "LISTING-DESKTOP-4",
+            "display_position": 5,
+            "title": "Titanic",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00069291",
+            "event_group": "EG00049337",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "comedy|romantic",
+            "language": "tamil",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Titanic",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00524032",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/bts-world-tour-arirang-in-kaohsiung-live-viewing/ET00526257",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "BTS World Tour Arirang in Kaohsiung: Live Viewing"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA13+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Korean"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@like_202006280402.png,lx-24,ly-617,w-29,l-end:l-text,ie-Mi41SysgTGlrZXM%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00526257-dtsxyslmjr-portrait.jpg",
+            "altText": "BTS World Tour Arirang in Kaohsiung: Live Viewing"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-4_eg00524032_et00526257",
+            "in_widget_position": 4,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-4",
+            "widget_title": "LISTING-DESKTOP-4",
+            "display_position": 5,
+            "title": "BTS World Tour Arirang in Kaohsiung: Live Viewing",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00526257",
+            "event_group": "EG00524032",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "musical",
+            "language": "korean",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "BTS World Tour Arirang in Kaohsiung: Live Viewing",
+          "cardDivisions": []
+        }
+      ]
+    },
+    {
+      "id": "listing-desktop-5",
+      "type": "flexbox",
+      "isSticky": false,
+      "styleId": "widget-listings-movies",
+      "alignItems": "left",
+      "itemsPerRow": 4,
+      "horizontalSpacing": 32,
+      "verticalSpacing": 32,
+      "matchMaxCardHeight": false,
+      "cards": [
+        {
+          "id": "EG00523321",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/kalusha/ET00525623",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Kalusha"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Kannada"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-MTAvMTAgIEVhcmx5IFJhdGluZ3M%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00525623-wsgnlwwdhy-portrait.jpg",
+            "altText": "Kalusha"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-5_eg00523321_et00525623",
+            "in_widget_position": 1,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-5",
+            "widget_title": "LISTING-DESKTOP-5",
+            "display_position": 6,
+            "title": "Kalusha",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00525623",
+            "event_group": "EG00523321",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "action|crime|thriller",
+            "language": "kannada",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Kalusha",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00522882",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/naaguge-vadhu-bekaagide/ET00525223",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Naaguge Vadhu Bekaagide"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA 7+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Kannada"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS40LzEwICBFYXJseSBSYXRpbmdz,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00525223-hmgjbvcjqt-portrait.jpg",
+            "altText": "Naaguge Vadhu Bekaagide"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-5_eg00522882_et00525223",
+            "in_widget_position": 2,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-5",
+            "widget_title": "LISTING-DESKTOP-5",
+            "display_position": 6,
+            "title": "Naaguge Vadhu Bekaagide",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00525223",
+            "event_group": "EG00522882",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "drama|family|romantic",
+            "language": "kannada",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Naaguge Vadhu Bekaagide",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00523689",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/amalaamrutha/ET00525943",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Amalaamrutha"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "U"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Kannada"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@like_202006280402.png,lx-24,ly-617,w-29,l-end:l-text,ie-NTArIExpa2Vz,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00525943-zpjlfhnmcz-portrait.jpg",
+            "altText": "Amalaamrutha"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-5_eg00523689_et00525943",
+            "in_widget_position": 3,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-5",
+            "widget_title": "LISTING-DESKTOP-5",
+            "display_position": 6,
+            "title": "Amalaamrutha",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00525943",
+            "event_group": "EG00523689",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "drama",
+            "language": "kannada",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Amalaamrutha",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00510277",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/maarige-daari/ET00513418",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Maarige Daari"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "A"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Kannada"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@like_202006280402.png,lx-24,ly-617,w-29,l-end:l-text,ie-NC40SysgTGlrZXM%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00513418-ukzxryebms-portrait.jpg",
+            "altText": "Maarige Daari"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-5_eg00510277_et00513418",
+            "in_widget_position": 4,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-5",
+            "widget_title": "LISTING-DESKTOP-5",
+            "display_position": 6,
+            "title": "Maarige Daari",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00513418",
+            "event_group": "EG00510277",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "action|thriller",
+            "language": "kannada",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Maarige Daari",
+          "cardDivisions": []
+        }
+      ]
+    },
+    {
+      "id": "listing-desktop-6",
+      "type": "flexbox",
+      "isSticky": false,
+      "styleId": "widget-listings-movies",
+      "alignItems": "left",
+      "itemsPerRow": 4,
+      "horizontalSpacing": 32,
+      "verticalSpacing": 32,
+      "matchMaxCardHeight": false,
+      "cards": [
+        {
+          "id": "EG00449671",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/ramayana/ET00451914",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Ramayana"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "U"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Hindi, Kannada, Telugu, Tamil, Malayalam"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS4yLzEwICAzNzdLKyBWb3Rlcw%3D%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00451914-guxtbqpqlr-portrait.jpg",
+            "altText": "Ramayana"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-6_eg00449671_et00451914",
+            "in_widget_position": 1,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-6",
+            "widget_title": "LISTING-DESKTOP-6",
+            "display_position": 7,
+            "title": "Ramayana",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00451914",
+            "event_group": "EG00449671",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "action|adventure|drama",
+            "language": "hindi",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Ramayana",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00513478",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/scene/ET00516631",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Scene"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Tamil, Telugu"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS8xMCAgMTYwSysgVm90ZXM%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00516631-avrwcqgkrv-portrait.jpg",
+            "altText": "Scene"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-6_eg00513478_et00516631",
+            "in_widget_position": 2,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-6",
+            "widget_title": "LISTING-DESKTOP-6",
+            "display_position": 7,
+            "title": "Scene",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00516631",
+            "event_group": "EG00513478",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "action|comedy|drama",
+            "language": "tamil",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Scene",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00410984",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/premada-oorali/ET00412717",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Premada Oorali"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Kannada"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS41LzEwICAxNDRLKyBWb3Rlcw%3D%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00412717-wvjrzytadp-portrait.jpg",
+            "altText": "Premada Oorali"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-6_eg00410984_et00412717",
+            "in_widget_position": 3,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-6",
+            "widget_title": "LISTING-DESKTOP-6",
+            "display_position": 7,
+            "title": "Premada Oorali",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00412717",
+            "event_group": "EG00410984",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "drama|romantic",
+            "language": "kannada",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Premada Oorali",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00516921",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/pyre/ET00519811",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Pyre"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "U"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Hindi"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS41LzEwICAzLjFLKyBWb3Rlcw%3D%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00519811-skkgzmgmkj-portrait.jpg",
+            "altText": "Pyre"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-6_eg00516921_et00519811",
+            "in_widget_position": 4,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-6",
+            "widget_title": "LISTING-DESKTOP-6",
+            "display_position": 7,
+            "title": "Pyre",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00519811",
+            "event_group": "EG00516921",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "drama|romantic",
+            "language": "hindi",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Pyre",
+          "cardDivisions": []
+        }
+      ]
+    },
+    {
+      "id": "listing-desktop-7",
+      "type": "flexbox",
+      "isSticky": false,
+      "styleId": "widget-listings-movies",
+      "alignItems": "left",
+      "itemsPerRow": 4,
+      "horizontalSpacing": 32,
+      "verticalSpacing": 32,
+      "matchMaxCardHeight": false,
+      "cards": [
+        {
+          "id": "EG00515691",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/jailer-2/ET00518674",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Jailer 2"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Tamil, Telugu, Kannada"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@like_202006280402.png,lx-24,ly-617,w-29,l-end:l-text,ie-NDAySysgTGlrZXM%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00518674-gybdbrfctn-portrait.jpg",
+            "altText": "Jailer 2"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-7_eg00515691_et00518674",
+            "in_widget_position": 1,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-7",
+            "widget_title": "LISTING-DESKTOP-7",
+            "display_position": 8,
+            "title": "Jailer 2",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00518674",
+            "event_group": "EG00515691",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "action|thriller",
+            "language": "tamil",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Jailer 2",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00505951",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/418/ET00509047",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "418"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "A"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Telugu, Kannada, Hindi, Tamil, Malayalam"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OC8xMCAgMTguMUsrIFZvdGVz,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00509047-mjftsqypsj-portrait.jpg",
+            "altText": "418"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-7_eg00505951_et00509047",
+            "in_widget_position": 2,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-7",
+            "widget_title": "LISTING-DESKTOP-7",
+            "display_position": 8,
+            "title": "418",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00509047",
+            "event_group": "EG00505951",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "drama|horror|psychological|supernatural|thriller",
+            "language": "telugu",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "418",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00493064",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/udta-teer/ET00495822",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Udta Teer"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA13+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Hindi"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OC4xLzEwICAyNy40SysgVm90ZXM%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end/et00495822-zxzadzywtg-portrait.jpg",
+            "altText": "Udta Teer"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-7_eg00493064_et00495822",
+            "in_widget_position": 3,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-7",
+            "widget_title": "LISTING-DESKTOP-7",
+            "display_position": 8,
+            "title": "Udta Teer",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00495822",
+            "event_group": "EG00493064",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "",
+            "genre": "action|comedy",
+            "language": "hindi",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Udta Teer",
+          "cardDivisions": []
+        },
+        {
+          "id": "EG00462965",
+          "type": "vertical",
+          "styleId": "listings-movie-card-style",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/gondhal/ET00465382",
+          "text": [
+            {
+              "maxLines": 2,
+              "styleId": "card-title-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Gondhal"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "UA16+"
+                }
+              ]
+            },
+            {
+              "maxLines": 1,
+              "styleId": "card-muted-text-01",
+              "components": [
+                {
+                  "type": "text",
+                  "text": "Marathi, Hindi, English, Malayalam, Tamil, Telugu, Kannada"
+                }
+              ]
+            }
+          ],
+          "metaImages": [],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC,e-usm-2-2-0.5-0.008:w-400.0,h-660.0,cm-pad_resize,bg-000000,fo-top:l-image,i-discovery-catalog@@icons@@star-icon-202203010609.png,lx-24,ly-615,w-29,l-end:l-text,ie-OS4xLzEwICAyLjNLKyBWb3Rlcw%3D%3D,fs-29,co-FFFFFF,ly-612,lx-70,pa-8_0_0_0,l-end:l-image,i-discovery-catalog@@icons@@re-release-tag.png,lx-N6,t-false,lfo-top_right,w-180,l-end/et00465382-yncakxsvve-portrait.jpg",
+            "altText": "Gondhal"
+          },
+          "tags": [],
+          "analytics": {
+            "id": "listing-desktop-7_eg00462965_et00465382",
+            "in_widget_position": 4,
+            "schema_version": "3.0",
+            "widget_id": "listing-desktop-7",
+            "widget_title": "LISTING-DESKTOP-7",
+            "display_position": 8,
+            "title": "Gondhal",
+            "screen_name": "movies_listing",
+            "event": "gtm_std_event",
+            "event_name": "movie_card_clicked",
+            "event_type": "click",
+            "event_code": "ET00465382",
+            "event_group": "EG00462965",
+            "region_code": "BANG",
+            "category": "",
+            "tags": "re_releases",
+            "genre": "drama|thriller",
+            "language": "marathi",
+            "product": "movies",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "impressionAnalytics": {
+            "schema_version": "3.0",
+            "screen_name": "movies_listing",
+            "event_name": "movie_card_viewed",
+            "event_type": "impression",
+            "is_tvod": "",
+            "metadata": ""
+          },
+          "buttons": [],
+          "seoText": "Gondhal",
+          "cardDivisions": []
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "queryParam": "languages",
+      "title": "Languages",
+      "quickFilterIndex": 1,
+      "items": [
+        {
+          "code": "kannada",
+          "label": "Kannada",
+          "quickFilter": true,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "hindi",
+          "label": "Hindi",
+          "quickFilter": true,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "english",
+          "label": "English",
+          "quickFilter": true,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "tamil",
+          "label": "Tamil",
+          "quickFilter": true,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "telugu",
+          "label": "Telugu",
+          "quickFilter": true,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "malayalam",
+          "label": "Malayalam",
+          "quickFilter": true,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "korean",
+          "label": "Korean",
+          "quickFilter": true,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "marathi",
+          "label": "Marathi",
+          "quickFilter": true,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "queryParam": "genres",
+      "title": "Genres",
+      "quickFilterIndex": 2,
+      "items": [
+        {
+          "code": "drama",
+          "label": "Drama",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "action",
+          "label": "Action",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "thriller",
+          "label": "Thriller",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "comedy",
+          "label": "Comedy",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "romantic",
+          "label": "Romantic",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "adventure",
+          "label": "Adventure",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "fantasy",
+          "label": "Fantasy",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "crime",
+          "label": "Crime",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "family",
+          "label": "Family",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "musical",
+          "label": "Musical",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "psychological",
+          "label": "Psychological",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "animation",
+          "label": "Animation",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "biography",
+          "label": "Biography",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "devotional",
+          "label": "Devotional",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "horror",
+          "label": "Horror",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "sci-fi",
+          "label": "Sci-Fi",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "mystery",
+          "label": "Mystery",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "supernatural",
+          "label": "Supernatural",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "queryParam": "format",
+      "title": "Format",
+      "quickFilterIndex": 5,
+      "items": [
+        {
+          "code": "2D",
+          "label": "2D",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "3D",
+          "label": "3D",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "3D-SCREEN-X",
+          "label": "3D SCREEN X",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "4DX-3D",
+          "label": "4DX 3D",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "IMAX-3D",
+          "label": "IMAX 3D",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "dolby-cinema-2d",
+          "label": "DOLBY CINEMA 2D",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "4DX",
+          "label": "4DX",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        },
+        {
+          "code": "ice-3d",
+          "label": "ICE 3D",
+          "quickFilter": false,
+          "selection": "multiple",
+          "selected": false,
+          "custom": false,
+          "disabled": false
+        }
+      ]
+    }
+  ],
+  "sortBy": [],
+  "breadCrumbs": [
+    {
+      "label": "Home",
+      "route": "/explore/home/bengaluru"
+    },
+    {
+      "label": "Movies",
+      "route": "/explore/movies-bengaluru"
+    }
+  ],
+  "responseHeader": {
+    "region": {
+      "regionCode": "BANG",
+      "regionNameSlug": "bengaluru",
+      "regionCodeSlug": "bang",
+      "regionName": "Bengaluru",
+      "subCode": "",
+      "subName": "",
+      "Lat": "",
+      "Long": ""
+    },
+    "cacheTagRouteSlug": "movies",
+    "recruitedExperiments": "",
+    "skipCdnCache": false,
+    "isListingPage": true
+  },
+  "bottomSheet": {}
+}

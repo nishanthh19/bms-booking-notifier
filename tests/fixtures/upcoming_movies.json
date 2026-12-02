@@ -1,0 +1,70 @@
+{
+  "listings": [
+    {
+      "id": "upcoming-listing-1",
+      "cards": [
+        {
+          "id": "ET00399876",
+          "type": "vertical",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/avatar-fire-and-ash/ET00399876",
+          "text": [
+            { "components": [{ "text": "Avatar: Fire and Ash" }] },
+            { "components": [{ "text": "English, Hindi, Telugu, Tamil" }] },
+            { "components": [{ "text": "Action, Adventure, Sci-Fi" }] }
+          ],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC:w-400.0,h-660.0,cm-pad_resize,bg-000000/et00399876-avatar-portrait.jpg"
+          },
+          "analytics": {
+            "event_code": "ET00399876",
+            "title": "Avatar: Fire and Ash",
+            "language": "english",
+            "genre": "action|adventure|sci-fi",
+            "release_date": "18 Dec, 2026",
+            "status": "upcoming"
+          }
+        },
+        {
+          "id": "ET00412345",
+          "type": "vertical",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/toxic-a-fairy-tale-for-grown-ups/ET00412345",
+          "text": [
+            { "components": [{ "text": "Toxic: A Fairy Tale for Grown-ups" }] },
+            { "components": [{ "text": "Kannada, Hindi, Telugu, Tamil, Malayalam" }] }
+          ],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC:w-400.0,h-660.0,cm-pad_resize,bg-000000/et00412345-toxic-portrait.jpg"
+          },
+          "analytics": {
+            "event_code": "ET00412345",
+            "title": "Toxic: A Fairy Tale for Grown-ups",
+            "language": "kannada",
+            "genre": "action|thriller",
+            "release_date": "10 Apr, 2026",
+            "status": "upcoming"
+          }
+        },
+        {
+          "id": "ET00420001",
+          "type": "vertical",
+          "ctaUrl": "https://in.bookmyshow.com/movies/bengaluru/pushpa-3-the-rampage/ET00420001",
+          "text": [
+            { "components": [{ "text": "Pushpa 3: The Rampage" }] },
+            { "components": [{ "text": "Telugu, Hindi, Tamil, Kannada, Malayalam" }] }
+          ],
+          "image": {
+            "url": "https://assets-in.bmscdn.com/discovery-catalog/events/tr:w-400,h-600,bg-CCCCCC:w-400.0,h-660.0,cm-pad_resize,bg-000000/et00420001-pushpa-portrait.jpg"
+          },
+          "analytics": {
+            "event_code": "ET00420001",
+            "title": "Pushpa 3: The Rampage",
+            "language": "telugu",
+            "genre": "action|crime|drama",
+            "release_date": "15 Aug, 2026",
+            "status": "upcoming"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+.git
+.env
+.env.local
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.browser_profile/
+.verify_browser_profile/
+logs/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3

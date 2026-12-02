@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>BookMyShow Booking-Open Notifier</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261118_3">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22><text y=%2226%22 font-size=%2226%22>🎟️</text></svg>">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-group">
+        <span class="logo-icon">🎟️</span>
+        <div class="logo-text">
+          <h1>BMS Notifier</h1>
+          <p>Instant alerts the second your movie tickets open</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-open-debug" class="btn btn-secondary btn-sm" title="View live data sources & BookMyShow API details">🔍 Live Source / Debug</button>
+        <button id="btn-open-settings" class="btn btn-secondary btn-sm">⚙️ Settings</button>
+      </div>
+    </header>
+
+    <!-- System Banners -->
+    <div id="mock-banner" class="banner banner-danger" style="display: none; background: #fee2e2; color: #991b1b; font-weight: bold; border-left: 4px solid #ef4444; margin-bottom: 16px;">
+      ⚠️ MOCK DATA, NOT REAL — BookMyShow mock mode is active. Live data is not being used.
+    </div>
+    <div id="smtp-banner" class="banner banner-warning" style="display: none;">
+      ⚠️ <span>Email not configured. Add <code>SMTP_EMAIL</code> and <code>SMTP_APP_PASSWORD</code> to <code>.env</code> to receive emails.</span>
+    </div>
+    <div id="scraper-banner" class="banner banner-danger" style="display: none;">
+      🚨 <span>BMS scraper is failing, notifications may be delayed. Refreshing session...</span>
+    </div>
+
+    <!-- Top Card: Create Notification -->
+    <section class="card">
+      <div class="card-title">
+        <span>🎬 Create Notification</span>
+      </div>
+      <form id="create-form">
+        <div class="form-grid">
+          <!-- 1. City -->
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <label for="city-select">1. City</label>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <span id="city-meta" class="meta-label"></span>
+                <button type="button" class="btn-refresh" id="btn-refresh-city" title="Refresh cities from BookMyShow">🔄</button>
+              </div>
+            </div>
+            <select id="city-select" required>
+              <option value="">Loading cities...</option>
+            </select>
+            <div id="city-error" class="inline-error" style="display: none;"></div>
+          </div>
+
+          <!-- 2. Theatre -->
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <label for="theatre-select">2. Theatre</label>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <span id="theatre-meta" class="meta-label"></span>
+                <button type="button" class="btn-refresh" id="btn-refresh-theatre" title="Refresh theatres from BookMyShow">🔄</button>
+              </div>
+            </div>
+            <select id="theatre-select" required disabled>
+              <option value="">Select a city first...</option>
+            </select>
+            <div id="theatre-error" class="inline-error" style="display: none;"></div>
+          </div>
+
+          <!-- 3. Movie -->
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <label for="movie-select">3. Movie</label>
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <span id="movie-meta" class="meta-label"></span>
+                <button type="button" class="btn-refresh" id="btn-refresh-movie" title="Refresh movies from BookMyShow">🔄</button>
+              </div>
+            </div>
+            <select id="movie-select" required disabled>
+              <option value="">Select a theatre first...</option>
+            </select>
+            <div id="movie-error" class="inline-error" style="display: none;"></div>
+          </div>
+
+          <!-- 4. Language -->
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <label for="language-select">4. Language</label>
+              <span id="language-meta" class="meta-label"></span>
+            </div>
+            <select id="language-select" required disabled>
+              <option value="">Select a movie first...</option>
+            </select>
+            <div id="language-error" class="inline-error" style="display: none;"></div>
+          </div>
+
+          <!-- 5. Format -->
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <label for="format-select">5. Format</label>
+              <span id="format-meta" class="meta-label"></span>
+            </div>
+            <select id="format-select" required disabled>
+              <option value="">Select a movie first...</option>
+            </select>
+            <div id="format-error" class="inline-error" style="display: none;"></div>
+          </div>
+
+          <!-- 6. Date -->
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <label for="date-select">6. Show Date</label>
+              <span id="date-meta" class="meta-label"></span>
+            </div>
+            <select id="date-select" required disabled>
+              <option value="">Select date...</option>
+            </select>
+            <div id="date-error" class="inline-error" style="display: none;"></div>
+          </div>
+
+          <!-- 7. Interval -->
+          <div class="form-group">
+            <label for="interval-input">7. Polling Interval (seconds)</label>
+            <input type="number" id="interval-input" min="5" max="3600" value="15" required>
+          </div>
+
+          <!-- 8. Email -->
+          <div class="form-group">
+            <label for="email-input">8. Send Notification To (Email)</label>
+            <input type="email" id="email-input" placeholder="you@example.com" required>
+          </div>
+
+          <!-- 9. Submit -->
+          <div class="form-group full-width" style="margin-top: 8px;">
+            <button type="submit" id="btn-submit-notif" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px;">
+              🔔 Start Watching This Movie
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Bottom Card: Notification Manager -->
+    <section class="card">
+      <div class="card-title">
+        <span>📋 Notification Manager</span>
+        <span id="active-count-badge" class="badge badge-active">0 Active</span>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-filters">
+          <label style="font-size: 12px;">Filter Status:</label>
+          <select id="status-filter" style="padding: 6px 10px; font-size: 12px;">
+            <option value="">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+            <option value="triggered">Triggered</option>
+            <option value="expired">Expired</option>
+            <option value="error">Error</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-pause-all" class="btn btn-secondary btn-sm">Pause All</button>
+          <button id="btn-clear-triggered" class="btn btn-secondary btn-sm">Clear Triggered</button>
+        </div>
+      </div>
+
+      <!-- Notifications Table -->
+      <div class="table-responsive">
+        <table id="notifs-table">
+          <thead>
+            <tr>
+              <th>Movie</th>
+              <th>Lang / Format</th>
+              <th>Theatre</th>
+              <th>Date</th>
+              <th>Recipient</th>
+              <th>Every</th>
+              <th>Status</th>
+              <th>Last Checked</th>
+              <th>Last Result</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="notifs-tbody">
+            <tr>
+              <td colspan="10" class="empty-state">Loading notifications...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-overlay" style="display: none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 700;">⚙️ Application Settings</h3>
+        <button id="btn-close-settings" style="background:none; border:none; font-size: 20px; cursor: pointer;">&times;</button>
+      </div>
+      <div>
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="default-interval-input">Default Global Interval (seconds)</label>
+          <input type="number" id="default-interval-input" min="5" max="3600">
+          <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Controls default polling speed for new watchers without restarting.</span>
+        </div>
+        <button id="btn-save-settings" class="btn btn-primary btn-sm" style="margin-bottom: 24px;">Save Default Interval</button>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin-bottom: 16px;">
+
+        <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 8px;">🧪 Verify SMTP Delivery</h4>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="test-email-input">Recipient for Test Email</label>
+          <input type="email" id="test-email-input" placeholder="test@example.com">
+        </div>
+        <button id="btn-send-test-email" class="btn btn-secondary btn-sm">Send Test Email</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Notification Modal -->
+  <div id="edit-modal" class="modal-overlay" style="display: none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 700;">✏️ Edit Notification</h3>
+        <button id="btn-close-edit" style="background:none; border:none; font-size: 20px; cursor: pointer;">&times;</button>
+      </div>
+      <form id="edit-form">
+        <input type="hidden" id="edit-notif-id">
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="edit-email">Recipient Email</label>
+          <input type="email" id="edit-email" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="edit-interval">Interval (seconds)</label>
+          <input type="number" id="edit-interval" min="5" max="3600" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer;">
+            <input type="checkbox" id="edit-reset-active"> Reset status to Active (re-watch if triggered/expired)
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-edit" class="btn btn-secondary btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Events History Modal -->
+  <div id="events-modal" class="modal-overlay" style="display: none;">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 700;">📜 Activity Log</h3>
+        <button id="btn-close-events" style="background:none; border:none; font-size: 20px; cursor: pointer;">&times;</button>
+      </div>
+      <div id="events-content" style="max-height: 380px; overflow-y: auto; font-size: 13px;">
+        Loading logs...
+      </div>
+    </div>
+  </div>
+
+  <!-- Debug Source Modal -->
+  <div id="debug-modal" class="modal-overlay" style="display: none;">
+    <div class="modal" style="max-width: 700px;">
+      <div class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 700;">🔍 BookMyShow Live Data Sources</h3>
+        <button id="btn-close-debug" style="background:none; border:none; font-size: 20px; cursor: pointer;">&times;</button>
+      </div>
+      <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+        Real-time upstream BookMyShow requests, region codes, and response verification.
+      </div>
+      <div id="debug-content" style="max-height: 420px; overflow-y: auto; font-size: 12px; background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 6px; font-family: monospace;">
+        Loading live sources...
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-refresh-debug-view" class="btn btn-secondary btn-sm">Refresh Status</button>
+        <button type="button" id="btn-close-debug-footer" class="btn btn-primary btn-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script src="/static/app.js?v=20261118_3"></script>
+</body>
+</html>
