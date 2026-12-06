@@ -282,7 +282,7 @@ async function onCityChanged(citySlug) {
 
   if (!citySlug) return;
   localStorage.setItem("bms_last_city", citySlug);
-  await loadTheatres(citySlug, true);
+  await loadTheatres(citySlug, false);
 }
 
 // 4. Load Theatres for City

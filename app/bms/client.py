@@ -171,22 +171,41 @@ class BMSClient:
             self._record_debug("cities", "mock://regions", 200, 0, len(mock_cities), "", "", False, True)
             return {"data": mock_cities, "metadata": meta}
 
+        # Fast-path DB-cached cities when not forcing a live refresh
+        if not force_refresh:
+            cached_entry = load_cached_bucket("cities")
+            if cached_entry and isinstance(cached_entry.get("data"), list):
+                cached_cities = cached_entry["data"]
+                for c in cached_cities:
+                    self._region_codes[c["slug"]] = c["code"]
+                    self._region_codes[c["name"].lower()] = c["code"]
+                meta = {
+                    "source": "synced_cache",
+                    "fetched_at": cached_entry.get("updated_at") or datetime.now(timezone.utc).isoformat(),
+                    "city": "all",
+                    "request_url": "https://in.bookmyshow.com/api/explore/v1/discover/regions",
+                }
+                self._cache_cities = (now, cached_cities, meta)
+                self._record_debug("cities", meta["request_url"], 200, 0, len(cached_cities), "all", "all", True, False)
+                return {"data": cached_cities, "metadata": meta}
+
         url = "https://in.bookmyshow.com/api/explore/v1/discover/regions"
         client = await self.get_http_client()
-        session = await session_manager.get_session()
-
         raw_data = None
         status = 0
+        last_err: Optional[str] = None
+
         try:
+            session = await asyncio.wait_for(session_manager.get_session(), timeout=10.0)
             resp = await client.get(url, headers=session["headers"], cookies=session["cookies"])
             status = resp.status_code
             if status == 200:
                 raw_data = resp.json()
         except Exception as e:
+            last_err = str(e)
             logger.warning(f"HTTP GET error for {url}: {e}")
 
-        # Fallback to browser evaluate if blocked
-        last_err: Optional[str] = None
+        # Fallback to browser evaluate if blocked (bounded to 12s so HTTP never times out)
         if not raw_data:
             try:
                 js_fetch = """async () => {
@@ -198,7 +217,10 @@ class BMSClient:
                         return { ok: false, status: r.status, non_json: true };
                     }
                 }"""
-                eval_res = await session_manager.evaluate_in_page("https://in.bookmyshow.com", js_fetch)
+                eval_res = await asyncio.wait_for(
+                    session_manager.evaluate_in_page("https://in.bookmyshow.com", js_fetch),
+                    timeout=12.0,
+                )
                 if isinstance(eval_res, dict) and eval_res.get("ok") and eval_res.get("data"):
                     raw_data = eval_res["data"]
                     status = eval_res.get("status", 200)
@@ -462,20 +484,40 @@ class BMSClient:
             return { url: window.location.href, venues: results };
         }"""
 
+        # If browser is busy or cloud scraping previously failed, serve synced cache immediately when not forcing refresh
+        if not force_refresh and (session_manager._lock.locked() or self._consecutive_failures > 0):
+            cached_entry = load_cached_bucket("theatres", city_slug)
+            if cached_entry and isinstance(cached_entry.get("data"), list):
+                cached_theatres = cached_entry["data"]
+                region_code = await self.get_region_code(city_slug)
+                meta = {
+                    "source": "synced_cache",
+                    "fetched_at": cached_entry.get("updated_at") or datetime.now(timezone.utc).isoformat(),
+                    "city": city_slug,
+                    "region_code": region_code,
+                    "request_url": cinemas_dir_url,
+                }
+                self._cache_theatres[city_slug] = (now, cached_theatres, meta)
+                return {"data": cached_theatres, "metadata": meta}
+
         venues_result = None
         theatres = []
         live_err: Optional[str] = None
         try:
             logger.info(f"Fetching live BookMyShow cinemas directory from {cinemas_dir_url}...")
-            venues_result = await session_manager.evaluate_in_page(cinemas_dir_url, js_dir_venues, wait_ms=2500)
+            venues_result = await asyncio.wait_for(
+                session_manager.evaluate_in_page(cinemas_dir_url, js_dir_venues, wait_ms=2500),
+                timeout=15.0,
+            )
             raw_venues = venues_result.get("venues", []) if isinstance(venues_result, dict) else []
             theatres = parse_theatres_response(raw_venues, city=city_slug)
         except Exception as e:
             live_err = str(e)
             logger.warning(f"Direct cinemas directory fetch failed for {city_slug}: {live_err}")
 
-        # Step B: Fallback to extracting venues from active movie showtimes page
-        if not theatres:
+        # Step B: Fallback to extracting venues from active movie showtimes page (skip if BMS blocked cloud IP)
+        is_waf_blocked = live_err and any(tok in live_err.lower() for tok in ("blocked access", "403", "cloudflare"))
+        if not theatres and not is_waf_blocked:
             try:
                 movies_res = await self.get_movies(city_slug)
                 now_movies = [m for m in movies_res["data"] if m["status"] == "now_showing"]
