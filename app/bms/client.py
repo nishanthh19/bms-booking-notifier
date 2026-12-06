@@ -306,6 +306,21 @@ class BMSClient:
             return {"data": mock_movies, "metadata": meta}
 
         explore_url = f"https://in.bookmyshow.com/explore/movies-{city_slug}"
+        if not force_refresh:
+            cached_entry = load_cached_bucket("movies", city_slug)
+            if cached_entry and isinstance(cached_entry.get("data"), list):
+                cached_movies = cached_entry["data"]
+                region_code = await self.get_region_code(city_slug)
+                meta = {
+                    "source": "synced_cache",
+                    "fetched_at": cached_entry.get("updated_at") or datetime.now(timezone.utc).isoformat(),
+                    "city": city_slug,
+                    "region_code": region_code,
+                    "request_url": explore_url,
+                }
+                self._cache_movies[city_slug] = (now, cached_movies, meta)
+                return {"data": cached_movies, "metadata": meta}
+
         logger.info(f"Fetching real BMS movies for {city_slug} via Playwright...")
 
         js_extract = """async () => {
@@ -714,10 +729,31 @@ class BMSClient:
         }"""
 
         now_showing_movies = []
+        cinema_err: Optional[str] = None
+        if not force_refresh:
+            cached_tm = load_cached_bucket("theatre_movies", cache_key)
+            if cached_tm and isinstance(cached_tm.get("data"), dict) and cached_tm["data"].get("now_showing_at_theatre"):
+                cached_grouped = cached_tm["data"]
+                region_code = await self.get_region_code(city_slug)
+                meta = {
+                    "source": "synced_cache",
+                    "fetched_at": cached_tm.get("updated_at") or datetime.now(timezone.utc).isoformat(),
+                    "city": city_slug,
+                    "region_code": region_code,
+                    "theatre_id": theatre_id_clean,
+                    "request_url": cinema_url,
+                }
+                self._cache_theatre_movies[cache_key] = (now, cached_grouped, meta)
+                return {"data": cached_grouped, "metadata": meta}
+
         try:
-            now_showing_movies = await session_manager.evaluate_in_page(cinema_url, js_cinema_screenings, wait_ms=2500)
+            now_showing_movies = await asyncio.wait_for(
+                session_manager.evaluate_in_page(cinema_url, js_cinema_screenings, wait_ms=2500),
+                timeout=12.0,
+            )
         except Exception as e:
-            logger.warning(f"Error fetching cinema screenings directly: {e}")
+            cinema_err = str(e)
+            logger.warning(f"Error fetching cinema screenings directly: {cinema_err}")
 
         # 2. Fetch all active movies in the city (e.g. explore/movies-{city})
         all_city_movies = []
@@ -727,14 +763,15 @@ class BMSClient:
         except Exception as e:
             logger.warning(f"Could not load city active movies for {city_slug}: {e}")
 
-        # 3. Fetch upcoming movies for the city (cached for 180s per city unless forced)
+        # 3. Fetch upcoming movies for the city (cached for 180s per city unless forced; skip if WAF blocked)
         upcoming_movies = []
         if not force_refresh and city_slug in self._cache_upcoming_movies:
             up_ts, up_list = self._cache_upcoming_movies[city_slug]
             if (now - up_ts) < 180:
                 upcoming_movies = up_list
 
-        if not upcoming_movies:
+        is_waf_blocked = cinema_err and any(tok in cinema_err.lower() for tok in ("blocked access", "403", "cloudflare"))
+        if not upcoming_movies and not is_waf_blocked:
             up_url = f"https://in.bookmyshow.com/explore/upcoming-movies-{city_slug}"
             js_upcoming = """async () => {
                 for (let i = 0; i < 3; i++) {
