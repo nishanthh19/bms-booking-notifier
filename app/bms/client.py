@@ -196,8 +196,9 @@ class BMSClient:
         last_err: Optional[str] = None
 
         try:
-            session = await asyncio.wait_for(session_manager.get_session(), timeout=10.0)
-            resp = await client.get(url, headers=session["headers"], cookies=session["cookies"])
+            headers = session_manager._headers.copy() or {"accept": "application/json", "user-agent": "Mozilla/5.0"}
+            cookies = session_manager._cookies.copy()
+            resp = await client.get(url, headers=headers, cookies=cookies, timeout=5.0)
             status = resp.status_code
             if status == 200:
                 raw_data = resp.json()
@@ -205,7 +206,7 @@ class BMSClient:
             last_err = str(e)
             logger.warning(f"HTTP GET error for {url}: {e}")
 
-        # Fallback to browser evaluate if blocked (bounded to 12s so HTTP never times out)
+        # Fallback to browser evaluate if blocked (bounded to 8s so HTTP never times out)
         if not raw_data:
             try:
                 js_fetch = """async () => {
@@ -219,7 +220,7 @@ class BMSClient:
                 }"""
                 eval_res = await asyncio.wait_for(
                     session_manager.evaluate_in_page("https://in.bookmyshow.com", js_fetch),
-                    timeout=12.0,
+                    timeout=8.0,
                 )
                 if isinstance(eval_res, dict) and eval_res.get("ok") and eval_res.get("data"):
                     raw_data = eval_res["data"]
@@ -484,8 +485,8 @@ class BMSClient:
             return { url: window.location.href, venues: results };
         }"""
 
-        # If browser is busy or cloud scraping previously failed, serve synced cache immediately when not forcing refresh
-        if not force_refresh and (session_manager._lock.locked() or self._consecutive_failures > 0):
+        # Fast-path DB-cached theatres when not forcing refresh (prevents cloud timeouts & speeds up UI)
+        if not force_refresh:
             cached_entry = load_cached_bucket("theatres", city_slug)
             if cached_entry and isinstance(cached_entry.get("data"), list):
                 cached_theatres = cached_entry["data"]
